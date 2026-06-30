@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFVT Team Followup - Enhanced Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Inter:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh; margin: 0; padding: 20px;
+            animation: gradientShift 15s ease infinite;
+            background-size: 400% 400%;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== LOGIN OVERLAY ===== */
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #09090f;
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
+            overflow: hidden;
+        }
+        .login-grid {
+            position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,215,0,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,215,0,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridDrift 20s linear infinite;
+        }
+        @keyframes gridDrift { 0% { transform: translateY(0); } 100% { transform: translateY(60px); } }
+        .login-glow-1 { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(191,149,63,0.12) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation: glowPulseLogin 4s ease-in-out infinite; }
+        .login-glow-2 { position: absolute; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, transparent 70%); bottom: 10%; right: 10%; animation: glowPulseLogin 6s ease-in-out infinite reverse; }
+        .login-glow-3 { position: absolute; width: 200px; height: 200px; background: radial-gradient(circle, rgba(191,149,63,0.06) 0%, transparent 70%); top: 15%; left: 15%; animation: glowPulseLogin 5s ease-in-out infinite 1s; }
+        @keyframes glowPulseLogin { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.1); } }
+        .login-corner { position: absolute; width: 80px; height: 80px; pointer-events: none; }
+        .login-corner.tl { top: 30px; left: 30px; border-top: 1px solid rgba(191,149,63,0.4); border-left: 1px solid rgba(191,149,63,0.4); }
+        .login-corner.tr { top: 30px; right: 30px; border-top: 1px solid rgba(191,149,63,0.4); border-right: 1px solid rgba(191,149,63,0.4); }
+        .login-corner.bl { bottom: 30px; left: 30px; border-bottom: 1px solid rgba(191,149,63,0.4); border-left: 1px solid rgba(191,149,63,0.4); }
+        .login-corner.br { bottom: 30px; right: 30px; border-bottom: 1px solid rgba(191,149,63,0.4); border-right: 1px solid rgba(191,149,63,0.4); }
+        .login-vline { position: absolute; width: 1px; top: 0; bottom: 0; background: linear-gradient(to bottom, transparent, rgba(191,149,63,0.15), rgba(191,149,63,0.08), transparent); pointer-events: none; }
+        .login-vline.l { left: 20%; }
+        .login-vline.r { right: 20%; }
+        .login-scanline { position: absolute; height: 1px; left: 0; right: 0; background: linear-gradient(90deg, transparent, rgba(191,149,63,0.3), transparent); animation: scanDown 8s linear infinite; pointer-events: none; }
+        @keyframes scanDown { 0% { top: -2px; opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        .login-box {
+            position: relative; z-index: 10;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(191,149,63,0.2);
+            padding: 40px 38px 36px; border-radius: 8px; text-align: center;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.05);
+            width: 420px; animation: fadeInLogin 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .login-box::before { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, rgba(191,149,63,0.8), transparent); }
+        .login-box::after { content: ''; position: absolute; bottom: 0; left: 30%; right: 30%; height: 1px; background: linear-gradient(90deg, transparent, rgba(191,149,63,0.3), transparent); }
+        @keyframes fadeInLogin { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .login-brand-line { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 24px; }
+        .login-brand-divider { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(191,149,63,0.4)); }
+        .login-brand-divider.r { background: linear-gradient(90deg, rgba(191,149,63,0.4), transparent); }
+
+        .container {
+            max-width: 1400px; margin: auto; background: white; padding: 30px;
+            border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            position: relative; display: none;
+            animation: slideIn 0.6s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-profile-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fcf6ba 75%, #bf953f 100%);
+            padding: 15px 25px; border-radius: 15px; margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(180,130,0,0.5), 0 0 0 2px rgba(255,215,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,215,0,0.6);
+        }
+        .user-details { display: flex; align-items: center; gap: 15px; }
+        .user-avatar { width: 50px; height: 50px; background: linear-gradient(135deg, #1a1040 0%, #0f0c29 100%); color: #ffd700; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.4), 0 0 0 3px rgba(255,215,0,0.5); border: 2px solid rgba(255,215,0,0.8); }
+        .user-details div { color: #1a1040; }
+        .user-details div:first-child { font-size: 16px; font-weight: 800; color: #1a1040; text-shadow: 0 1px 2px rgba(255,255,255,0.3); }
+        .user-details div:last-child { font-size: 12px; opacity: 0.7; color: #2d1a00; }
+        .language-toggle { background: rgba(0,0,0,0.15); border: 2px solid rgba(0,0,0,0.3); color: #1a1040; padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 800; transition: all 0.3s ease; margin-left: 10px; }
+        .language-toggle:hover { background: rgba(0,0,0,0.25); }
+        .logout-btn { background: rgba(0,0,0,0.15); border: 2px solid rgba(0,0,0,0.3); color: #1a1040; padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 800; transition: all 0.3s ease; }
+        .logout-btn:hover { background: rgba(0,0,0,0.25); }
+
+        .stats-summary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 20px; border-radius: 15px; font-weight: 800; color: white;
+            margin-bottom: 25px; text-align: center; font-size: 18px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+            cursor: pointer; position: relative; overflow: hidden; transition: all 0.3s ease;
+        }
+        .stats-summary.has-alerts {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+            background-size: 200% auto;
+            animation: alertPulse 1.5s ease-in-out infinite, alertGlow 1.5s ease-in-out infinite;
+            box-shadow: 0 8px 30px rgba(239,68,68,0.6), 0 0 40px rgba(239,68,68,0.3);
+            transform: scale(1.01);
+        }
+        .stats-summary.has-alerts::before { content: '🔔 ACTION NEEDED '; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 900; color: rgba(255,255,255,0.8); animation: flashText 1s ease-in-out infinite; }
+        .stats-summary.has-alerts::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent); animation: scanLine 2s linear infinite; }
+        @keyframes alertPulse { 0%, 100% { background-position: 0% center; transform: scale(1.01); } 50% { background-position: 100% center; transform: scale(1.015); } }
+        @keyframes alertGlow { 0%, 100% { box-shadow: 0 8px 30px rgba(239,68,68,0.6), 0 0 40px rgba(239,68,68,0.3); } 50% { box-shadow: 0 8px 50px rgba(239,68,68,0.8), 0 0 80px rgba(239,68,68,0.5); } }
+        @keyframes flashText { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        @keyframes scanLine { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+        @keyframes redRowPulse { 0%, 100% { background: linear-gradient(90deg, #fecaca, #fca5a5) !important; } 50% { background: linear-gradient(90deg, #f87171, #ef4444) !important; color: white; } }
+        tr.long-red-alert td { animation: redRowPulse 1.8s ease-in-out infinite; }
+        tr.long-red-alert td .alert-callout { display: inline-block !important; }
+        .alert-callout { display: none; background: #dc2626; color: white; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; margin-top: 4px; animation: flashText 1s ease-in-out infinite; }
+
+        .header-section { text-align: center; margin-bottom: 30px; }
+        .team-logo { max-width: 120px; height: auto; border-radius: 15px; margin-bottom: 20px; border: 3px solid #fbbf24; box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4); }
+        .luxury-gold-title { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 900; margin: 0; text-transform: uppercase; background: linear-gradient(45deg, #bf953f 0%, #fcf6ba 20%, #b38728 45%, #fcf6ba 55%, #bf953f 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0px 2px 3px #947a39); animation: lightSweep 3s infinite linear; background-size: 200% auto; }
+        @keyframes lightSweep { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+
+        /* ===== FAST START 8% BANNER ===== */
+        .fast-start-banner {
+            background: linear-gradient(135deg, #1a1040 0%, #0f0c29 100%);
+            border: 2px solid rgba(255,215,0,0.5);
+            border-radius: 15px; padding: 16px 22px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,0,0.15);
+            cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .fast-start-banner:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px rgba(255,200,0,0.2); }
+        .fast-start-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.06), transparent); animation: shimmerBar 3s ease-in-out infinite; }
+        .fast-start-icon { font-size: 32px; flex-shrink: 0; animation: crownFloat 2.5s ease-in-out infinite; }
+        .fast-start-content { flex: 1; min-width: 0; }
+        .fast-start-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 900; background: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% auto; animation: lightSweep 3s linear infinite; margin-bottom: 4px; }
+        .fast-start-sub { font-size: 11px; color: rgba(255,220,120,0.8); font-weight: 600; letter-spacing: 0.5px; }
+        .fast-start-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+        .fs-stat { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,215,0,0.2); border-radius: 10px; padding: 8px 14px; text-align: center; min-width: 80px; }
+        .fs-stat-val { font-size: 18px; font-weight: 900; color: #ffd700; line-height: 1; }
+        .fs-stat-label { font-size: 9px; color: rgba(255,220,120,0.7); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .fs-stat.achieved .fs-stat-val { color: #6ee7b7; }
+        .fs-stat.shortfall .fs-stat-val { color: #f87171; }
+
+        .form-section { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); padding: 25px; border-radius: 15px; border: 2px solid #3b82f6; margin-bottom: 30px; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.2); }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { width: 100%; padding: 10px; border: 2px solid #cbd5e0; border-radius: 8px; font-size: 14px; transition: all 0.3s ease; }
+        input:focus, select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .add-btn { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; align-self: flex-end; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); transition: all 0.3s ease; }
+        .add-btn:hover { transform: translateY(-2px); }
+        .edit-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white; border: none; padding: 6px 12px; border-radius: 6px;
+            cursor: pointer; font-weight: 700; font-size: 13px; margin-right: 5px;
+            transition: all 0.3s ease;
+            animation: editPulse 2.2s ease-in-out infinite;
+            box-shadow: 0 0 0 0 rgba(245,158,11,0.5);
+            position: relative; overflow: hidden;
+        }
+        .edit-btn::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: editShimmer 2.2s ease-in-out infinite;
+        }
+        @keyframes editPulse {
+            0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(245,158,11,0.6); }
+            40%  { transform: scale(1.12); box-shadow: 0 0 0 7px rgba(245,158,11,0); }
+            55%  { transform: scale(1.07) rotate(-8deg); }
+            70%  { transform: scale(1.12) rotate(8deg); }
+            85%  { transform: scale(1.07) rotate(-4deg); }
+            100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+        }
+        @keyframes editShimmer {
+            0%   { transform: translateX(-120%); }
+            50%  { transform: translateX(120%); }
+            100% { transform: translateX(120%); }
+        }
+        .edit-btn:hover { transform: scale(1.18) rotate(0deg) !important; animation: none; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 20px rgba(245,158,11,0.6); }
+        .high-pv { background: linear-gradient(90deg, #d1fae5 0%, #a7f3d0 100%) !important; border-left: 6px solid #10b981; }
+        .low-pv-warning { background: linear-gradient(90deg, #fed7aa 0%, #fdba74 100%) !important; border-left: 6px solid #f97316; }
+        .inactive-warning { background: linear-gradient(90deg, #fecaca 0%, #fca5a5 100%) !important; border-left: 6px solid #ef4444; }
+        .no-consistency { background: linear-gradient(90deg, #fee2e2 0%, #fecaca 100%) !important; border-left: 6px solid #dc2626; }
+        .no-meeting { background: linear-gradient(90deg, #ddd6fe 0%, #c4b5fd 100%) !important; border-left: 6px solid #8b5cf6; }
+        .low-group-pv { background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%) !important; border-left: 6px solid #f59e0b; }
+        .action-bar { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        #searchInput { flex-grow: 1; border: 2px solid #cbd5e0; border-radius: 10px; padding: 12px 15px; font-size: 14px; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); }
+        .btn-trash { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+        .btn-settings { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 15px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        th { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); padding: 15px; text-align: left; font-size: 11px; font-weight: 800; color: white; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 15px 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+        tr:hover td { background-color: #f8fafc; }
+        .wa-link { color: white; text-decoration: none; font-weight: 700; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); padding: 6px 12px; border-radius: 6px; font-size: 11px; box-shadow: 0 3px 10px rgba(37, 211, 102, 0.3); display: inline-block; }
+        .delete-btn { color: #ef4444; cursor: pointer; border: none; background: none; font-size: 20px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { font-size: 24px; font-weight: 800; color: #1e293b; margin-bottom: 15px; text-align: center; }
+        .modal-body { font-size: 16px; line-height: 1.8; color: #334155; margin-bottom: 25px; }
+        .modal-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 12px 30px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; margin: 5px; }
+        .modal-btn-close { background: #64748b; }
+        .branding-bar { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); padding: 15px; border-radius: 15px; margin-top: 40px; border: 2px solid #ec4899; }
+        .leader-card-inline { display: flex; align-items: center; gap: 12px; }
+        .profile-circle-small { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #ec4899; overflow: hidden; background: #fff; }
+        .profile-circle-small img { width: 100%; height: 100%; object-fit: cover; }
+        .leader-name-small { font-weight: 800; font-size: 16px; margin: 0; color: #1e293b; }
+        .leader-rank-small { font-size: 9px; color: #be185d; font-weight: 800; text-transform: uppercase; }
+        .team-tag { font-size: 10px; color: #1e293b; font-weight: 700; background: #fce7f3; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 3px; }
+        .inline-logo { width: 75px; height: auto; border-radius: 50%; }
+
+        /* ===== FAST START MODAL ===== */
+        .fast-start-modal-box {
+            background: linear-gradient(145deg, #0f0c29 0%, #1a1040 50%, #0a1628 100%);
+            border: 1px solid rgba(255,200,80,0.3); border-radius: 24px;
+            width: 90%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(255,180,0,0.1);
+            animation: awardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .fs-member-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,200,80,0.15); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+        .fs-member-name { font-weight: 800; color: white; font-size: 13px; }
+        .fs-member-pv { font-size: 12px; }
+        .fs-shortfall-badge { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+        .fs-achieved-badge { background: linear-gradient(135deg, #059669, #047857); color: white; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+
+        @keyframes awardAppear { from { opacity: 0; transform: scale(0.7) translateY(40px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes crownFloat { 0%, 100% { transform: translateY(0) rotate(-5deg); filter: drop-shadow(0 4px 12px rgba(255,200,0,0.6)); } 50% { transform: translateY(-6px) rotate(5deg); filter: drop-shadow(0 8px 20px rgba(255,200,0,0.9)); } }
+        @keyframes goldSweep { 0% { background-position: 0%; } 100% { background-position: 200%; } }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-grid"></div>
+    <div class="login-glow-1"></div>
+    <div class="login-glow-2"></div>
+    <div class="login-glow-3"></div>
+    <div class="login-vline l"></div>
+    <div class="login-vline r"></div>
+    <div class="login-scanline"></div>
+    <div class="login-corner tl"></div>
+    <div class="login-corner tr"></div>
+    <div class="login-corner bl"></div>
+    <div class="login-corner br"></div>
+
+    <div class="login-box">
+        <div class="login-brand-line">
+            <div class="login-brand-divider"></div>
+            <img src="https://i.postimg.cc/9rn4BN6W/NFVT-Logo.jpg" style="width: 70px; border-radius: 10px; box-shadow: 0 6px 20px rgba(191,149,63,0.4); border: 1px solid rgba(191,149,63,0.3);">
+            <div class="login-brand-divider r"></div>
+        </div>
+        <h2 style="margin: 12px 0 4px 0; font-family:'Cormorant Garamond',serif; font-size: 22px; font-weight: 700; background: linear-gradient(45deg,#bf953f,#fcf6ba,#b38728); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:2px; text-transform:uppercase;">Team Followup</h2>
+        <p style="margin: 0 0 24px 0; font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 4px; text-transform: uppercase; font-weight: 600;">NFVT · SECURE ACCESS</p>
+        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+            <input type="number" id="loginId" placeholder="Distributor ID"
+                style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(191,149,63,0.2); color:rgba(255,255,255,0.9); border-radius:4px; padding:12px 13px; font-size:13px; outline:none; width:0; font-family:'Inter',sans-serif;"
+                onfocus="this.style.borderColor='rgba(191,149,63,0.7)'; this.style.background='rgba(255,255,255,0.08)'"
+                onblur="this.style.borderColor='rgba(191,149,63,0.2)'; this.style.background='rgba(255,255,255,0.05)'">
+            <input type="text" id="loginName" placeholder="Your Name"
+                style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(191,149,63,0.2); color:rgba(255,255,255,0.9); border-radius:4px; padding:12px 13px; font-size:13px; outline:none; width:0; font-family:'Inter',sans-serif;"
+                onfocus="this.style.borderColor='rgba(191,149,63,0.7)'; this.style.background='rgba(255,255,255,0.08)'"
+                onblur="this.style.borderColor='rgba(191,149,63,0.2)'; this.style.background='rgba(255,255,255,0.05)'">
+        </div>
+        <div style="position:relative; margin-bottom:22px;">
+            <input type="password" id="loginPassword" placeholder="Password"
+                style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(191,149,63,0.2); color:rgba(255,255,255,0.9); border-radius:4px; padding:12px 42px 12px 13px; font-size:13px; outline:none; box-sizing:border-box; font-family:'Inter',sans-serif;"
+                onfocus="this.style.borderColor='rgba(191,149,63,0.7)'; this.style.background='rgba(255,255,255,0.08)'"
+                onblur="this.style.borderColor='rgba(191,149,63,0.2)'; this.style.background='rgba(255,255,255,0.05)'"
+                onkeydown="if(event.key==='Enter')checkLogin()">
+            <button onclick="togglePasswordVisibility()" id="eyeBtn"
+                style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:15px; color:rgba(191,149,63,0.6); padding:0; line-height:1;"
+                title="Show/Hide password">👁️</button>
+        </div>
+        <button onclick="checkLogin()"
+            style="width:100%; background:linear-gradient(135deg,#bf953f 0%,#fcf6ba 50%,#b38728 100%); color:#0a0a0f; border:none; padding:14px 20px; border-radius:4px; cursor:pointer; font-weight:900; font-size:14px; letter-spacing:3px; text-transform:uppercase; box-shadow:0 6px 24px rgba(191,149,63,0.35); transition:all 0.3s ease; font-family:'Cormorant Garamond',serif;"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 30px rgba(191,149,63,0.5)'"
+            onmouseout="this.style.transform=''; this.style.boxShadow='0 6px 24px rgba(191,149,63,0.35)'">
+            ENTER
+        </button>
+        <p id="loginError" style="margin:12px 0 0 0; font-size:12px; color:#f87171; display:none; font-weight:700;"></p>
+        <div style="margin-top:20px; font-size:9px; color:rgba(255,255,255,0.15); letter-spacing:3px; text-transform:uppercase; font-weight:600;">NFVT · SECURE ACCESS</div>
+    </div>
+</div>
+
+<div class="container" id="mainApp">
+    <div class="user-profile-bar">
+        <div class="user-details">
+            <div class="user-avatar" id="userInitial">U</div>
+            <div>
+                <div style="font-size: 16px; font-weight: 800;" id="displayUserName">User Name</div>
+                <div style="font-size: 12px; opacity: 0.7;" id="displayUserId">ID: 00000000</div>
+            </div>
+        </div>
+        <div>
+            <button class="language-toggle" onclick="toggleLanguage()">
+                <span id="langBtn">தமிழ்</span>
+            </button>
+            <button onclick="location.reload()" class="logout-btn">
+                <span class="lang-text" data-en="Logout" data-ta="வெளியேறு">Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="stats-summary" id="totalStats" onclick="scrollToAlerts()">
+        <span class="lang-text" data-en="Total Team PV: 0 | Members: 0 | Alerts: 0" data-ta="மொத்த குழு PV: 0 | உறுப்பினர்கள்: 0 | எச்சரிக்கைகள்: 0">Total Team PV: 0 | Members: 0 | Alerts: 0</span>
+    </div>
+
+    <!-- FAST START 8% BANNER -->
+    <div class="fast-start-banner" id="fastStartBanner" onclick="showFastStartModal()">
+        <div class="fast-start-icon">⚡</div>
+        <div class="fast-start-content">
+            <div class="fast-start-title">Fast Start 8% Achievement Tracker</div>
+            <div class="fast-start-sub lang-text" data-en="Distributor level: Total PV ≥ 300 for 8% Fast Start · Senior Dist+ already above 8% (3000 PV target) · Click details" data-ta="Distributor நிலை: மொத்த PV ≥ 300 → 8% Fast Start · Senior Dist+ ஏற்கனவே 8%+ (3000 PV இலக்கு) · விவரங்களை காண கிளிக்">Distributor level: Total PV ≥ 300 for 8% Fast Start · Senior Dist+ already above 8% (3000 PV target) · Click details</div>
+        </div>
+        <div class="fast-start-stats" id="fastStartStats">
+            <div class="fs-stat achieved">
+                <div class="fs-stat-val" id="fsAchievedCount">0</div>
+                <div class="fs-stat-label">Achieved</div>
+            </div>
+            <div class="fs-stat shortfall">
+                <div class="fs-stat-val" id="fsShortfallCount">0</div>
+                <div class="fs-stat-label">Need Push</div>
+            </div>
+            <div class="fs-stat">
+                <div class="fs-stat-val" id="fsTotalCount">0</div>
+                <div class="fs-stat-label">Total</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-section">
+        <img src="https://i.postimg.cc/HkpQdq37/vestige.png" alt="NFVT Logo" class="team-logo">
+        <h1 class="luxury-gold-title">NFVT Team Followup</h1>
+    </div>
+
+    <div class="form-section">
+        <div class="grid-form">
+            <div class="input-group">
+                <label class="lang-text" data-en="Member Name" data-ta="உறுப்பினர் பெயர்">Member Name</label>
+                <input type="text" id="downlineName">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Mobile Number" data-ta="மொபைல் எண்">Mobile Number</label>
+                <input type="number" id="mobileNo">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Distributor ID" data-ta="விநியோகஸ்தர் ID">Distributor ID</label>
+                <input type="number" id="distId">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Level" data-ta="நிலை">Level</label>
+                <select id="memberLevel">
+                    <option value="Distributor">Distributor</option>
+                    <option value="Senior Distributor">Senior Distributor</option>
+                    <option value="Assistant Bronze Director">Assistant Bronze Director</option>
+                    <option value="Bronze Director">Bronze Director</option>
+                    <option value="Silver Director">Silver Director</option>
+                    <option value="Gold Director">Gold Director</option>
+                    <option value="Star Director">Star Director</option>
+                    <option value="Diamond Director">Diamond Director</option>
+                    <option value="Crown Director">Crown Director</option>
+                    <option value="UCD">UCD</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Self PV" data-ta="சொந்த PV">Self PV</label>
+                <input type="number" id="selfPV" step="1">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Group PV (PGPV)" data-ta="குழு PV">Group PV (PGPV)</label>
+                <input type="number" id="groupPV" step="1">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Date" data-ta="தேதி">Date</label>
+                <input type="date" id="followUpDate">
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="150PV CNC" data-ta="150PV தொடர்ச்சி">150PV CNC</label>
+                <select id="consistency">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Meeting" data-ta="கூட்டம்">Meeting</label>
+                <select id="meeting">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label class="lang-text" data-en="Any New Joiners?" data-ta="புதிய சேர்க்கை?">Any New Joiners?</label>
+                <select id="newJoiners">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addData()">
+                <span class="lang-text" data-en="➕ Add Member" data-ta="➕ உறுப்பினரை சேர்">➕ Add Member</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 Search...">
+        <div class="btn-group">
+            <button class="btn-success" onclick="downloadCSV()">
+                <span class="lang-text" data-en="📊 Excel" data-ta="📊 எக்செல்">📊 Excel</span>
+            </button>
+            <button class="btn-danger" onclick="downloadPDF()">
+                <span class="lang-text" data-en="📄 Daily Report" data-ta="📄 அன்றாட அறிக்கை">📄 Daily Report</span>
+            </button>
+            <button class="btn-settings" onclick="showReports()">
+                <span class="lang-text" data-en="📈 Monthly Report" data-ta="📈 மாதாந்திர அறிக்கை">📈 Monthly Report</span>
+            </button>
+            <button class="btn-trash" onclick="toggleTrash()">
+                <span class="lang-text" data-en="🗑️ Trash" data-ta="🗑️ குப்பை">🗑️ Trash</span>
+            </button>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th class="lang-text" data-en="⚡ Status" data-ta="⚡ நிலை">⚡ Status</th>
+                    <th class="lang-text" data-en="Member & ID" data-ta="உறுப்பினர் & ID">Member & ID</th>
+                    <th class="lang-text" data-en="Mobile" data-ta="மொபைல்">Mobile</th>
+                    <th class="lang-text" data-en="Level" data-ta="நிலை">Level</th>
+                    <th class="lang-text" data-en="Self PV" data-ta="சொந்த PV">Self PV</th>
+                    <th class="lang-text" data-en="Group PV (PGPV)" data-ta="குழு PV">Group PV (PGPV)</th>
+                    <th class="lang-text" data-en="Total PV" data-ta="மொத்த PV">Total PV</th>
+                    <th class="lang-text" data-en="Fast Start" data-ta="Fast Start">Fast Start</th>
+                    <th class="lang-text" data-en="Date" data-ta="தேதி">Date</th>
+                    <th class="lang-text" data-en="150PV" data-ta="150PV">150PV</th>
+                    <th class="lang-text" data-en="Meeting" data-ta="கூட்டம்">Meeting</th>
+                    <th class="lang-text" data-en="New Joiners" data-ta="புதிய சேர்க்கை">New Joiners</th>
+                    <th class="lang-text" data-en="Actions" data-ta="செயல்கள்">Actions</th>
+                    <th>WA</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- CHANGE 1: Edit Modal with Level dropdown added -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><span class="lang-text" data-en="✏️ Edit Member Details" data-ta="✏️ உறுப்பினர் விவரங்களை திருத்து">✏️ Edit Member Details</span></div>
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+                <div class="grid-form">
+                    <div class="input-group"><label class="lang-text" data-en="Member Name" data-ta="உறுப்பினர் பெயர்">Member Name</label><input type="text" id="editName"></div>
+                    <div class="input-group"><label class="lang-text" data-en="Mobile Number" data-ta="மொபைல் எண்">Mobile Number</label><input type="number" id="editMobile"></div>
+                    <div class="input-group">
+                        <label class="lang-text" data-en="Level" data-ta="நிலை">Level</label>
+                        <select id="editLevel">
+                            <option value="Distributor">Distributor</option>
+                            <option value="Senior Distributor">Senior Distributor</option>
+                            <option value="Assistant Bronze Director">Assistant Bronze Director</option>
+                            <option value="Bronze Director">Bronze Director</option>
+                            <option value="Silver Director">Silver Director</option>
+                            <option value="Gold Director">Gold Director</option>
+                            <option value="Star Director">Star Director</option>
+                            <option value="Diamond Director">Diamond Director</option>
+                            <option value="Crown Director">Crown Director</option>
+                            <option value="UCD">UCD</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label class="lang-text" data-en="Self PV" data-ta="சொந்த PV">Self PV</label><input type="number" id="editSelfPV" step="1"></div>
+                    <div class="input-group"><label class="lang-text" data-en="Group PV (PGPV)" data-ta="குழு PV">Group PV (PGPV)</label><input type="number" id="editGroupPV" step="1"></div>
+                    <div class="input-group"><label class="lang-text" data-en="Date" data-ta="தேதி">Date</label><input type="date" id="editDate"></div>
+                    <div class="input-group"><label class="lang-text" data-en="150PV CNC" data-ta="150PV தொடர்ச்சி">150PV CNC</label><select id="editConsistency"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <div class="input-group"><label class="lang-text" data-en="Meeting" data-ta="கூட்டம்">Meeting</label><select id="editMeeting"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <div class="input-group"><label class="lang-text" data-en="Any New Joiners?" data-ta="புதிய சேர்க்கை?">Any New Joiners?</label><select id="editNewJoiners"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="modal-btn" onclick="saveEdit()"><span class="lang-text" data-en="💾 Save Changes" data-ta="💾 மாற்றங்களை சேமி">💾 Save Changes</span></button>
+                <button class="modal-btn modal-btn-close" onclick="closeEditModal()"><span class="lang-text" data-en="Close" data-ta="மூடு">Close</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reportsModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:750px;">
+            <div class="modal-header"><span class="lang-text" data-en="📊 Monthly Report & Analytics" data-ta="📊 மாதாந்திர அறிக்கை & பகுப்பாய்வு">📊 Monthly Report & Analytics</span></div>
+            <div class="modal-body" id="reportsContent"></div>
+            <div style="text-align: center;">
+                <button class="modal-btn" onclick="downloadMonthlyReport()"><span class="lang-text" data-en="📄 Download Monthly Report" data-ta="📄 மாதாந்திர அறிக்கையை பதிவிறக்கு">📄 Download Monthly Report</span></button>
+                <button class="modal-btn modal-btn-close" onclick="closeReportsModal()"><span class="lang-text" data-en="Close" data-ta="மூடு">Close</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="trashSection" style="display: none; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); padding: 20px; border-radius: 15px; margin: 25px 0; border: 3px dashed #f87171;">
+        <h3 style="font-size: 16px; margin: 0 0 15px 0; color: #dc2626; font-weight: 800;"><span class="lang-text" data-en="♻️ Deleted Members" data-ta="♻️ நீக்கப்பட்ட உறுப்பினர்கள்">♻️ Deleted Members</span></h3>
+        <table style="background: transparent;"><tbody id="trashBody"></tbody></table>
+        <button onclick="toggleTrash()" style="font-size: 12px; cursor: pointer; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 6px; margin-top: 10px; font-weight: 700;"><span class="lang-text" data-en="Close Trash" data-ta="குப்பையை மூடு">Close Trash</span></button>
+        <button onclick="emptyTrash()" style="font-size: 12px; cursor: pointer; padding: 8px 16px; background: #7f1d1d; color: white; border: none; border-radius: 6px; margin-top: 10px; margin-left: 10px; font-weight: 700;"><span class="lang-text" data-en="🗑️ Empty Trash" data-ta="🗑️ குப்பையை காலி செய்">🗑️ Empty Trash</span></button>
+    </div>
+
+    <div class="branding-bar">
+        <div class="leader-card-inline">
+            <div class="profile-circle-small"><img src="https://i.postimg.cc/HkpQdq37/vestige.png"></div>
+            <div>
+                <p class="leader-name-small">Girish S - Admin</p>
+                <span class="leader-rank-small">Universal Crown Director of Vestige</span>
+                <span class="team-tag"> - NFVT Team</span>
+            </div>
+        </div>
+        <img src="https://i.postimg.cc/DZVRygvF/nfvt-purple.jpg" alt="Team Branding" class="inline-logo">
+    </div>
+</div>
+
+<!-- FAST START MODAL -->
+<div id="fastStartModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9200; justify-content:center; align-items:center; backdrop-filter:blur(8px);">
+    <div class="fast-start-modal-box">
+        <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728,#fcf6ba,#bf953f);background-size:200% auto;animation:goldSweep 2s linear infinite;height:5px;border-radius:24px 24px 0 0;"></div>
+        <div style="padding:30px 28px;">
+            <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:44px;animation:crownFloat 2.5s ease-in-out infinite;">⚡</div>
+                <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;background:linear-gradient(45deg,#bf953f,#fcf6ba,#b38728);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:goldSweep 3s linear infinite;margin-bottom:4px;">Fast Start 8% Tracker</div>
+                <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:rgba(255,200,80,0.7);text-transform:uppercase;">NFVT TEAM · DISTRIBUTOR LEVEL</div>
+            </div>
+            <div style="background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);border-radius:14px;padding:16px 20px;margin-bottom:20px;">
+                <div style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.8;">
+                    📋 <strong style="color:#fcf6ba;">Fast Start 8% Rule:</strong><br>
+                    <strong style="color:#ffd700;">Distributor level only:</strong> Total PV (Self + Group) ≥ <strong style="color:#6ee7b7;">300</strong> → unlocks <strong style="color:#6ee7b7;">8% Fast Start Bonus</strong>.<br>
+                    <strong style="color:#c4b5fd;">Senior Distributor and above</strong> already earn 8%+ — their monthly target is <strong style="color:#fbbf24;">3000 PV</strong>.
+                </div>
+            </div>
+            <div id="fastStartModalContent" style="max-height:340px;overflow-y:auto;"></div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">
+                <button onclick="sendFastStartWAReminders()" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;border:none;padding:12px 24px;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 6px 20px rgba(37,211,102,0.4);">📱 Send WA Reminders</button>
+                <button onclick="closeFastStartModal()" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Joiners Reminder Modal -->
+<div id="newJoinerReminderModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9500;justify-content:center;align-items:center;backdrop-filter:blur(6px);">
+    <div style="background:linear-gradient(145deg,#0f172a,#1e293b);border:2px solid rgba(99,102,241,0.5);border-radius:24px;width:90%;max-width:520px;padding:36px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.7),0 0 50px rgba(99,102,241,0.2);animation:awardAppear 0.5s cubic-bezier(0.34,1.56,0.64,1);">
+        <div style="font-size:52px;margin-bottom:10px;animation:crownFloat 2.5s ease-in-out infinite;">📡</div>
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;background:linear-gradient(45deg,#a78bfa,#c4b5fd,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;">Daily Team Conference Call</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:4px;color:rgba(167,139,250,0.7);text-transform:uppercase;margin-bottom:18px;">FOCUS REMINDER</div>
+        <div style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:14px;padding:18px 20px;margin-bottom:22px;text-align:left;">
+            <div id="noNewJoinerMembers" style="color:rgba(255,255,255,0.85);font-size:14px;line-height:1.8;"></div>
+        </div>
+        <div style="background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2);border-radius:12px;padding:14px 18px;margin-bottom:22px;font-size:13px;color:rgba(255,255,255,0.8);line-height:1.7;">
+            📞 <strong style="color:#c4b5fd;">Focus on Daily Team Conference Calls with your upline!</strong><br>
+            Regular calls build momentum and help bring in <strong style="color:#a78bfa;">New Joiners</strong> faster!
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button onclick="sendNewJoinerWAReminders()" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border:none;padding:12px 24px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px;box-shadow:0 6px 20px rgba(99,102,241,0.4);">📱 Send WA Reminder</button>
+            <button onclick="closeNewJoinerModal()" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentLanguage = 'en';
+    let loggedInUser = {};
+    let noJoinerMembersCache = [];
+    let fastStartMembersCache = [];
+
+    const STORAGE_KEY_DATA  = 'nfvt_ucd_v2';
+    const STORAGE_KEY_TRASH = 'nfvt_trash';
+
+    function exactPV(val) {
+        const n = parseFloat(val) || 0;
+        return Math.round(n * 100) / 100;
+    }
+    function fmtPV(val) {
+        const n = exactPV(val);
+        return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function getBusinessMonthRange(date) {
+        const d = date || new Date();
+        let startYear = d.getFullYear(), startMonth = d.getMonth();
+        // Cycle starts on 2nd of current month
+        // If today is the 1st, we're still in the previous cycle
+        const monthStart = new Date(startYear, startMonth, 2);
+        if (d.getDate() === 1) { monthStart.setMonth(monthStart.getMonth() - 1); }
+        // End is 1st of next month (inclusive), so bizEnd = 2nd of next month (exclusive for < loops)
+        const monthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 2);
+        return { start: monthStart, end: monthEnd };
+    }
+
+    function getBusinessMonthLabel(date) {
+        const { start } = getBusinessMonthRange(date);
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        return months[start.getMonth()] + ' ' + start.getFullYear() + ' Cycle (2nd–1st)';
+    }
+
+    function getGroupPVTarget(level) {
+        if (!level) return 3000;
+        const l = level.toLowerCase();
+        if (l.includes('bronze director')) return 3000;
+        if (l.includes('silver director')) return 2400;
+        if (l.includes('gold director')) return 2000;
+        return 3000;
+    }
+
+    function getGroupPVStatus(groupPV, level) {
+        const target = getGroupPVTarget(level);
+        return { met: groupPV >= target, target, shortfall: Math.max(0, target - groupPV) };
+    }
+
+    function isLongRedAlert(entry) {
+        const today = new Date();
+        const entryDate = new Date(entry.timestamp || entry.date);
+        const daysDiff = Math.floor((today - entryDate) / (1000 * 60 * 60 * 24));
+        let redFlags = 0;
+        if (entry.selfPV < 30) redFlags += 3;
+        else if (entry.selfPV < 150) redFlags += 2;
+        if (entry.consistency === 'No') redFlags++;
+        if (entry.meeting === 'No') redFlags++;
+        if (!entry.newJoiners || entry.newJoiners === 'No') redFlags++;
+        const gvStatus = getGroupPVStatus(entry.groupPV, entry.level);
+        if (!gvStatus.met) redFlags++;
+        return daysDiff >= 3 && redFlags >= 3;
+    }
+
+    // CHANGE 2: isDistributorLevel — only pure Distributor (or blank) needs 300 PV for 8%
+    // Senior Distributor and above already earn 8%+ — show "Above 8%" badge, target 3000 PV
+    function isDistributorLevel(level) {
+        if (!level || level.trim() === '') return true;
+        const l = level.toLowerCase().trim();
+        return l === 'distributor';
+    }
+
+    function getFastStartStatus(selfPV, groupPV, level) {
+        // Senior Distributor and above: already above 8%, monthly target = 3000 PV
+        if (!isDistributorLevel(level)) {
+            return { achieved: true, target: 300, shortfall: 0, reason: 'above_distributor' };
+        }
+        // Distributor: needs Total PV >= 300
+        const totalPV = exactPV((parseFloat(selfPV)||0) + (parseFloat(groupPV)||0));
+        const target = 300;
+        const achieved = totalPV >= target;
+        const shortfall = achieved ? 0 : exactPV(target - totalPV);
+        return { achieved, target, shortfall, reason: achieved ? 'pv' : 'shortfall', totalPV };
+    }
+
+    function updateFastStartBanner() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        // Banner counts only Distributor-level members
+        const distEntries = entries.filter(e => isDistributorLevel(e.level));
+        const achieved = distEntries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const needPush  = distEntries.filter(e => !getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        document.getElementById('fsAchievedCount').textContent = achieved;
+        document.getElementById('fsShortfallCount').textContent = needPush;
+        document.getElementById('fsTotalCount').textContent = distEntries.length;
+        const banner = document.getElementById('fastStartBanner');
+        if (needPush > achieved) {
+            banner.style.borderColor = 'rgba(248,113,113,0.7)';
+            banner.style.boxShadow = '0 8px 30px rgba(0,0,0,0.4), 0 0 25px rgba(239,68,68,0.25)';
+        } else {
+            banner.style.borderColor = 'rgba(255,215,0,0.5)';
+            banner.style.boxShadow = '0 8px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,0,0.15)';
+        }
+    }
+
+    function showFastStartModal() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        // Only Distributor level needs the 300 PV push
+        fastStartMembersCache = entries.filter(e => isDistributorLevel(e.level) && !getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved);
+        const distAchieved    = entries.filter(e => isDistributorLevel(e.level) && getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved);
+        const aboveDistributor= entries.filter(e => !isDistributorLevel(e.level));
+        const el = document.getElementById('fastStartModalContent');
+        let html = '';
+
+        if (fastStartMembersCache.length > 0) {
+            html += `<div style="font-size:12px;font-weight:800;color:#f87171;margin-bottom:10px;letter-spacing:1px;">🚨 NEED PUSH — ${fastStartMembersCache.length} Distributors below 300 Total PV</div>`;
+            fastStartMembersCache.forEach(m => {
+                const fs = getFastStartStatus(m.selfPV, m.groupPV, m.level);
+                const tpv = exactPV((m.selfPV||0)+(m.groupPV||0));
+                html += `<div class="fs-member-row">
+                    <div>
+                        <div class="fs-member-name">${m.name}</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,0.5);">${m.distId} · Self: <strong style="color:#ffd700;">${fmtPV(m.selfPV)}</strong> + Group: <strong style="color:#93c5fd;">${fmtPV(m.groupPV)}</strong> = Total: <strong style="color:#f87171;">${fmtPV(tpv)}</strong> PV</div>
+                    </div>
+                    <span class="fs-shortfall-badge">⚠️ Need ${fmtPV(fs.shortfall)} more</span>
+                </div>`;
+            });
+        }
+
+        if (distAchieved.length > 0) {
+            html += `<div style="font-size:12px;font-weight:800;color:#6ee7b7;margin:14px 0 10px;letter-spacing:1px;">✅ DISTRIBUTOR ACHIEVED 8% — ${distAchieved.length} members</div>`;
+            distAchieved.forEach(m => {
+                const tpv = exactPV((m.selfPV||0)+(m.groupPV||0));
+                html += `<div class="fs-member-row">
+                    <div>
+                        <div class="fs-member-name">${m.name}</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,0.5);">${m.distId} · <span style="background:#059669;color:white;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:800;">Total ${fmtPV(tpv)} PV ✓</span></div>
+                    </div>
+                    <span class="fs-achieved-badge">⚡ 8% ✓</span>
+                </div>`;
+            });
+        }
+
+        if (aboveDistributor.length > 0) {
+            html += `<div style="font-size:12px;font-weight:800;color:#c4b5fd;margin:14px 0 10px;letter-spacing:1px;">👑 ABOVE 8% (Senior Dist+) — ${aboveDistributor.length} members · Target: 3000 PV/month</div>`;
+            aboveDistributor.forEach(m => {
+                const gvStatus = getGroupPVStatus(m.groupPV, m.level);
+                html += `<div class="fs-member-row">
+                    <div>
+                        <div class="fs-member-name">${m.name}</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,0.5);">${m.distId} · <span style="background:#7c3aed;color:white;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:800;">${m.level}</span> · Group PV: <strong style="color:${gvStatus.met?'#6ee7b7':'#f87171'};">${fmtPV(m.groupPV)} / ${gvStatus.target}</strong></div>
+                    </div>
+                    <span style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;">👑 Above 8%</span>
+                </div>`;
+            });
+        }
+
+        if (entries.length === 0) {
+            html = '<div style="color:rgba(255,255,255,0.4);text-align:center;padding:20px;">No members added yet.</div>';
+        }
+        el.innerHTML = html;
+        document.getElementById('fastStartModal').style.display = 'flex';
+    }
+
+    function closeFastStartModal() { document.getElementById('fastStartModal').style.display = 'none'; }
+
+    function sendFastStartWAReminders() {
+        if (fastStartMembersCache.length === 0) { alert('All Distributor members have achieved Fast Start 8%!'); return; }
+        fastStartMembersCache.forEach((member, index) => {
+            const fs = getFastStartStatus(member.selfPV, member.groupPV, member.level);
+            const tpv = exactPV((member.selfPV||0)+(member.groupPV||0));
+            const waMessage = currentLanguage === 'en'
+                ? `Hello ${member.name}! 👋\n\n⚡ *FAST START 8% REMINDER — NFVT Team*\n\n🎯 Target: *Total PV ≥ 300* this month to unlock *8% Fast Start Bonus!*\n\n📊 Self PV: *${fmtPV(member.selfPV)}* + Group PV: *${fmtPV(member.groupPV)}* = Total: *${fmtPV(tpv)} PV*\n⚠️ Still Need: *${fmtPV(fs.shortfall)} PV*\n\n🔥 *Why reach 300 Total PV?*\n✅ Unlock 8% Fast Start Bonus\n✅ Boost your monthly income\n✅ Build a strong foundation for rank upgrade\n\n💪 Just *${fmtPV(fs.shortfall)} more PV* — you can do it!\n\n🌟 NFVT Team — Together we grow!`
+                : `வணக்கம் ${member.name}! 👋\n\n⚡ *FAST START 8% நினைவூட்டல் — NFVT Team*\n\n🎯 இலக்கு: மொத்த PV *300* அடைந்து *8% Fast Start போனஸ்* பெறுங்கள்!\n\n📊 Self PV: *${fmtPV(member.selfPV)}* + Group PV: *${fmtPV(member.groupPV)}* = மொத்தம்: *${fmtPV(tpv)} PV*\n⚠️ இன்னும் தேவை: *${fmtPV(fs.shortfall)} PV*\n\n💪 *${fmtPV(fs.shortfall)} PV மட்டுமே!* நீங்கள் செய்யலாம்!\n\n🌟 NFVT Team — ஒன்றாக வளருவோம்!`;
+            setTimeout(() => { window.open(`https://wa.me/91${member.mobile}?text=${encodeURIComponent(waMessage)}`, '_blank'); }, index * 2000);
+        });
+        closeFastStartModal();
+    }
+
+    window.addEventListener('load', function() {
+        document.getElementById('followUpDate').value = new Date().toISOString().split('T')[0];
+    });
+
+    function scrollToAlerts() {
+        const firstAlert = document.querySelector('#tableBody tr.inactive-warning, #tableBody tr.low-pv-warning, #tableBody tr.no-consistency, #tableBody tr.no-meeting, #tableBody tr.long-red-alert');
+        if (firstAlert) firstAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function checkNewJoiners() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const noJoiners = entries.filter(e => e.newJoiners === 'No' || !e.newJoiners);
+        if (noJoiners.length > 0) {
+            const lastReminder = localStorage.getItem('lastNewJoinerReminder');
+            const today = new Date().toDateString();
+            if (lastReminder !== today) {
+                noJoinerMembersCache = noJoiners;
+                showNewJoinerReminder(noJoiners);
+                localStorage.setItem('lastNewJoinerReminder', today);
+            }
+        }
+    }
+
+    function showNewJoinerReminder(members) {
+        const el = document.getElementById('noNewJoinerMembers');
+        el.innerHTML = `<strong style="color:#a78bfa;font-size:15px;">🚨 ${members.length} member${members.length>1?'s':''} have NO new joiners this cycle:</strong><br><br>` +
+            members.slice(0, 8).map(m => `• <strong>${m.name}</strong> (${m.distId})`).join('<br>') +
+            (members.length > 8 ? `<br><em style="color:rgba(255,255,255,0.5);">...and ${members.length-8} more</em>` : '');
+        document.getElementById('newJoinerReminderModal').style.display = 'flex';
+    }
+
+    function closeNewJoinerModal() { document.getElementById('newJoinerReminderModal').style.display = 'none'; }
+
+    function sendNewJoinerWAReminders() {
+        noJoinerMembersCache.forEach((member, index) => {
+            const waMessage = currentLanguage === 'en'
+                ? `Hello ${member.name}! 👋\n\n📡 *DAILY TEAM CONFERENCE CALL REMINDER*\n\n🎯 You currently have *NO new joiners* this cycle.\n\n💡 *Key Action: Focus on Daily Conference Calls with your Upline!*\n\n🔥 *Your Daily Routine:*\n✅ Attend team conference call every day\n✅ Follow up on 5+ prospects\n✅ Share the business opportunity\n\n💪 *Remember:* Every big team started with ONE joiner!\n\n🌟 NFVT Team - Together we grow!`
+                : `வணக்கம் ${member.name}! 👋\n\n📡 *தினசரி குழு கான்பரன்ஸ் கால் நினைவூட்டல்*\n\n🎯 இந்த சைக்கிளில் உங்களுக்கு *புதிய சேர்க்கை இல்லை*.\n\n💪 *நினைவில் வையுங்கள்:* ஒவ்வொரு பெரிய குழுவும் ஒரு சேர்க்கையிலிருந்து தொடங்கியது!\n\n🌟 NFVT Team — ஒன்றாக வளருவோம்!`;
+            setTimeout(() => { window.open(`https://wa.me/91${member.mobile}?text=${encodeURIComponent(waMessage)}`, '_blank'); }, index * 2000);
+        });
+        closeNewJoinerModal();
+    }
+
+    function toggleLanguage() {
+        currentLanguage = currentLanguage === 'en' ? 'ta' : 'en';
+        document.getElementById('langBtn').textContent = currentLanguage === 'en' ? 'தமிழ்' : 'English';
+        document.querySelectorAll('.lang-text').forEach(el => {
+            el.textContent = el.getAttribute('data-' + currentLanguage);
+        });
+        displayData();
+        localStorage.setItem('preferredLanguage', currentLanguage);
+    }
+
+    function togglePasswordVisibility() {
+        const pw = document.getElementById('loginPassword');
+        const btn = document.getElementById('eyeBtn');
+        if (pw.type === 'password') { pw.type = 'text'; btn.textContent = '🙈'; }
+        else { pw.type = 'password'; btn.textContent = '👁️'; }
+    }
+
+    function checkLogin() {
+        const id = document.getElementById('loginId').value;
+        const name = document.getElementById('loginName').value;
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+        const CORRECT_PASSWORD = 'nfvt111';
+        if (!id || id.length < 8) { errEl.textContent = '⚠️ Please enter a valid 8-digit Distributor ID!'; errEl.style.display = 'block'; return; }
+        if (!name.trim()) { errEl.textContent = '⚠️ Please enter your name!'; errEl.style.display = 'block'; return; }
+        if (password !== CORRECT_PASSWORD) {
+            errEl.textContent = '🔒 Incorrect password. Please try again.'; errEl.style.display = 'block';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginPassword').focus(); return;
+        }
+        errEl.style.display = 'none';
+        loggedInUser = { id, name };
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('displayUserName').innerText = name;
+        document.getElementById('displayUserId').innerText = "ID: " + id;
+        document.getElementById('userInitial').innerText = name.charAt(0).toUpperCase();
+        const savedLang = localStorage.getItem('preferredLanguage');
+        if (savedLang && savedLang !== currentLanguage) { toggleLanguage(); }
+        displayData();
+        setTimeout(checkNewJoiners, 2000);
+        if ('Notification' in window && Notification.permission !== 'denied') {
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') sendFastStartDesktopReminder();
+            });
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+            setTimeout(sendFastStartDesktopReminder, 3000);
+        }
+    }
+
+    function sendFastStartDesktopReminder() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        // Only Distributor-level members need the 300 PV push
+        const needPush = entries.filter(e => isDistributorLevel(e.level) && !getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved);
+        if (needPush.length === 0) return;
+        const lastNotif = localStorage.getItem('lastFastStartDesktopNotif');
+        const todayStr = new Date().toDateString();
+        if (lastNotif === todayStr) return;
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('⚡ Fast Start 8% Reminder — NFVT', {
+                body: `${needPush.length} Distributor members need 300 PV push for 8% Fast Start bonus!`,
+                icon: 'https://i.postimg.cc/9rn4BN6W/NFVT-Logo.jpg'
+            });
+            localStorage.setItem('lastFastStartDesktopNotif', todayStr);
+        }
+    }
+
+    function addData() {
+        const name = document.getElementById('downlineName').value;
+        const mobile = document.getElementById('mobileNo').value;
+        const distId = document.getElementById('distId').value;
+        const level = document.getElementById('memberLevel').value;
+        const selfPV = exactPV(document.getElementById('selfPV').value);
+        const groupPV = exactPV(document.getElementById('groupPV').value);
+        const date = document.getElementById('followUpDate').value;
+        const consistency = document.getElementById('consistency').value;
+        const meeting = document.getElementById('meeting').value;
+        const newJoiners = document.getElementById('newJoiners').value;
+        if (!name || distId.length < 8 || !mobile) {
+            alert(currentLanguage === 'en' ? "⚠️ Please fill Name, ID (8 digits), and Mobile!" : "⚠️ பெயர், ID (8 இலக்கங்கள்) மற்றும் மொபைல் நிரப்பவும்!");
+            return;
+        }
+        const entry = {
+            name, mobile, distId, level, selfPV, groupPV,
+            date, consistency, meeting, newJoiners,
+            id: Date.now(), timestamp: new Date().toISOString(),
+            editHistory: [new Date().toISOString().split('T')[0]]
+        };
+        let entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        entries.unshift(entry);
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(entries));
+        displayData();
+        ['downlineName', 'mobileNo', 'distId', 'selfPV', 'groupPV'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('consistency').value = 'Yes';
+        document.getElementById('meeting').value = 'Yes';
+        document.getElementById('newJoiners').value = 'Yes';
+    }
+
+    // CHANGE 1: editEntry populates editLevel
+    function editEntry(id) {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const entry = entries.find(e => e.id === id);
+        if (entry) {
+            document.getElementById('editId').value = entry.id;
+            document.getElementById('editName').value = entry.name;
+            document.getElementById('editMobile').value = entry.mobile;
+            document.getElementById('editLevel').value = entry.level || 'Distributor';
+            document.getElementById('editSelfPV').value = entry.selfPV;
+            document.getElementById('editGroupPV').value = entry.groupPV;
+            document.getElementById('editDate').value = entry.date;
+            document.getElementById('editConsistency').value = entry.consistency;
+            document.getElementById('editMeeting').value = entry.meeting;
+            document.getElementById('editNewJoiners').value = entry.newJoiners || 'No';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+    }
+
+    // CHANGE 1: saveEdit saves editLevel
+    function saveEdit() {
+        const id = parseInt(document.getElementById('editId').value);
+        let entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const idx = entries.findIndex(e => e.id === id);
+        if (idx > -1) {
+            entries[idx].name = document.getElementById('editName').value;
+            entries[idx].mobile = document.getElementById('editMobile').value;
+            entries[idx].level = document.getElementById('editLevel').value;
+            entries[idx].selfPV = exactPV(document.getElementById('editSelfPV').value);
+            entries[idx].groupPV = exactPV(document.getElementById('editGroupPV').value);
+            entries[idx].date = document.getElementById('editDate').value;
+            entries[idx].consistency = document.getElementById('editConsistency').value;
+            entries[idx].meeting = document.getElementById('editMeeting').value;
+            entries[idx].newJoiners = document.getElementById('editNewJoiners').value;
+            entries[idx].lastModified = new Date().toISOString();
+            const todayEdit = new Date().toISOString().split('T')[0];
+            if (!entries[idx].editHistory) entries[idx].editHistory = [];
+            if (!entries[idx].editHistory.includes(todayEdit)) entries[idx].editHistory.push(todayEdit);
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(entries));
+            displayData();
+            closeEditModal();
+            alert(currentLanguage === 'en' ? '✅ Member details updated successfully!' : '✅ உறுப்பினர் விவரங்கள் வெற்றிகரமாக புதுப்பிக்கப்பட்டு!');
+        }
+    }
+
+    function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+
+    function displayData() {
+        const tableBody = document.getElementById('tableBody');
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        tableBody.innerHTML = '';
+        let totalTeamPV = 0;
+        let alertCount = 0;
+        entries.forEach(item => {
+            const itemTotalPV = exactPV((item.selfPV||0) + (item.groupPV||0));
+            totalTeamPV = exactPV(totalTeamPV + itemTotalPV);
+            let rowClass = '';
+            let statusBadges = '';
+            const longRed = isLongRedAlert(item);
+            if (item.selfPV < 30) {
+                rowClass = 'inactive-warning';
+                statusBadges += currentLanguage === 'en'
+                    ? '<span style="background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">🚨 INACTIVE</span>'
+                    : '<span style="background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">🚨 செயலற்றது</span>';
+                alertCount++;
+            } else if (item.selfPV < 150) {
+                rowClass = 'low-pv-warning';
+                statusBadges += currentLanguage === 'en'
+                    ? '<span style="background:#fed7aa;color:#ea580c;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">📊 LOW PV</span>'
+                    : '<span style="background:#fed7aa;color:#ea580c;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">📊 குறைந்த PV</span>';
+                alertCount++;
+            } else {
+                rowClass = 'high-pv';
+            }
+            const gvStatus = getGroupPVStatus(item.groupPV, item.level);
+            if (!gvStatus.met) {
+                if (rowClass === 'high-pv') rowClass = 'low-group-pv';
+                statusBadges += currentLanguage === 'en'
+                    ? `<span style="background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">⚠️ GRP<${gvStatus.target}</span>`
+                    : `<span style="background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">⚠️ குழு<${gvStatus.target}</span>`;
+                alertCount++;
+            }
+            if (item.consistency === "No") {
+                if (rowClass === '') rowClass = 'no-consistency';
+                statusBadges += currentLanguage === 'en'
+                    ? '<span style="background:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">❌ NO 150PV</span>'
+                    : '<span style="background:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">❌ 150PV இல்லை</span>';
+                alertCount++;
+            }
+            if (item.meeting === "No") {
+                if (rowClass === '' && item.selfPV >= 150) rowClass = 'no-meeting';
+                statusBadges += currentLanguage === 'en'
+                    ? '<span style="background:#e0e7ff;color:#4f46e5;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">🔔 MEETING</span>'
+                    : '<span style="background:#e0e7ff;color:#4f46e5;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">🔔 கூட்டம்</span>';
+                alertCount++;
+            }
+            if (!item.newJoiners || item.newJoiners === 'No') {
+                statusBadges += '<span style="background:#f3e8ff;color:#7c3aed;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-right:3px;display:inline-block;margin-bottom:3px;">👥 NO JOINER</span>';
+                alertCount++;
+            }
+            if (longRed) {
+                rowClass += ' long-red-alert';
+                statusBadges += `<div class="alert-callout" style="display:inline-block;background:#dc2626;color:white;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:900;margin-top:4px;animation:flashText 1s ease-in-out infinite;">📞 CALL & FOLLOW UP NOW!</div>`;
+            }
+
+            const fs = getFastStartStatus(item.selfPV, item.groupPV, item.level);
+            const fsTotalPV = exactPV((item.selfPV||0)+(item.groupPV||0));
+            // CHANGE 2: Table Fast Start badge — Distributor only shows 300PV tracking; Senior Dist+ shows 👑 Above 8%
+            let fsBadge;
+            if (fs.reason === 'above_distributor') {
+                fsBadge = '<span style="background:#7c3aed;color:white;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;display:inline-block;">👑 Above 8%</span>';
+            } else if (fs.achieved) {
+                fsBadge = '<span style="background:#059669;color:white;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;display:inline-block;">⚡ 8% ✓</span>';
+            } else {
+                fsBadge = `<span style="background:#1e293b;color:#ffd700;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:700;display:inline-block;">⚡ Need ${fmtPV(fs.shortfall)} (${fmtPV(fsTotalPV)}/300)</span>`;
+            }
+
+            let waMessage = currentLanguage === 'en' ? `Hello ${item.name}! 👋\n\n` : `வணக்கம் ${item.name}! 👋\n\n`;
+            if (item.selfPV < 30) {
+                waMessage += currentLanguage === 'en'
+                    ? `🚨 *URGENT - ID ACTIVATION ALERT*\n\n📊 Self PV: ${fmtPV(item.selfPV)} | Need: *${fmtPV(150-item.selfPV)} PV*\n⏰ Complete before month end!\n📞 Contact upline NOW!\n\n`
+                    : `🚨 ID செயல்படுத்தல்!\nPV: ${fmtPV(item.selfPV)} - தேவை: ${fmtPV(150-item.selfPV)}\n\n`;
+            } else if (item.selfPV < 150) {
+                const needed = exactPV(100 - item.selfPV);
+                waMessage += currentLanguage === 'en'
+                    ? `📊 Self PV: ${fmtPV(item.selfPV)} | Remaining to 150PV: *${fmtPV(needed)} PV*\n\n`
+                    : `📊 PV: ${fmtPV(item.selfPV)}\n\n`;
+            }
+            // Only add Fast Start reminder for Distributor level
+            if (isDistributorLevel(item.level) && !fs.achieved) {
+                waMessage += currentLanguage === 'en'
+                    ? `⚡ *FAST START 8% REMINDER*\nSelf PV: ${fmtPV(item.selfPV)} + Group PV: ${fmtPV(item.groupPV)} = *${fmtPV(fsTotalPV)} Total PV*\nNeed *${fmtPV(fs.shortfall)} more PV* to reach 300 and unlock 8% bonus!\n\n`
+                    : `⚡ *Fast Start 8%* - மொத்தம் ${fmtPV(fsTotalPV)} PV, இன்னும் ${fmtPV(fs.shortfall)} PV தேவை!\n\n`;
+            }
+            if (!gvStatus.met) {
+                waMessage += currentLanguage === 'en'
+                    ? `⚠️ *Group PV IMPROVEMENT NEEDED*\nLevel: ${item.level} | Target: ${gvStatus.target} PV\nCurrent: ${fmtPV(item.groupPV)} | Need: *${fmtPV(gvStatus.shortfall)} PV*\n\n`
+                    : `⚠️ குழு PV ${fmtPV(item.groupPV)} - இலக்கு: ${gvStatus.target}\n\n`;
+            }
+            if (item.consistency === "No") { waMessage += currentLanguage === 'en' ? `⚠️ Maintain 150PV consistency!\n\n` : `⚠️ 150PV தொடர்ச்சி!\n\n`; }
+            if (item.meeting === "No") { waMessage += currentLanguage === 'en' ? `🔔 Please attend daily meetings!\n\n` : `🔔 கூட்டத்தில் கலந்துகொள்ளுங்கள்!\n\n`; }
+            if (!item.newJoiners || item.newJoiners === 'No') {
+                waMessage += currentLanguage === 'en'
+                    ? `📡 *FOCUS ON DAILY CONFERENCE CALLS WITH UPLINE!*\nBring in new joiners this week!\n\n`
+                    : `📡 Upline கான்பரன்ஸ் கால்! புதிய சேர்க்கை!\n\n`;
+            }
+            if (longRed) {
+                waMessage += currentLanguage === 'en'
+                    ? `🚨 *URGENT FOLLOW-UP REQUIRED!*\nMultiple targets pending for several days. Please take immediate action!\n\n`
+                    : `🚨 *அவசர Follow-up தேவை!*\nபல நாட்களாக இலக்கு நிலுவையில் உள்ளது!\n\n`;
+            }
+            waMessage += currentLanguage === 'en'
+                ? `📈 Stats: Self PV: ${fmtPV(item.selfPV)} | Group PV: ${fmtPV(item.groupPV)} | Total: ${fmtPV(itemTotalPV)}\n\n💪 NFVT Team - Success is yours!`
+                : `📈 PV: ${fmtPV(item.selfPV)} | குழு: ${fmtPV(item.groupPV)} | மொத்தம்: ${fmtPV(itemTotalPV)}\n\n💪 NFVT Team!`;
+            const waLink = `https://wa.me/91${item.mobile}?text=${encodeURIComponent(waMessage)}`;
+
+            tableBody.innerHTML += `<tr class="${rowClass}">
+                <td style="min-width:160px;">${statusBadges||'<span style="color:#10b981;font-weight:800;font-size:13px;">✅ Good</span>'}</td>
+                <td><strong style="color:#1e293b;">${item.name}</strong><br><small style="color:#64748b;">${item.distId}</small></td>
+                <td><strong>${item.mobile}</strong></td>
+                <td><span style="background:#ddd6fe;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#5b21b6;">${item.level}</span></td>
+                <td><strong style="color:${item.selfPV>=150?'#059669':(item.selfPV>=150?'#f59e0b':'#dc2626')};">${fmtPV(item.selfPV)}</strong></td>
+                <td>
+                    <strong style="color:${gvStatus.met?'#059669':'#f59e0b'};">${fmtPV(item.groupPV)}</strong>
+                    <br><small style="color:#94a3b8;font-size:10px;">Target: ${gvStatus.target}</small>
+                </td>
+                <td><strong style="font-size:15px;color:#1e293b;">${fmtPV(itemTotalPV)}</strong></td>
+                <td>${fsBadge}</td>
+                <td>${item.date}</td>
+                <td><span style="background:${item.consistency==='Yes'?'#dcfce7':'#fee2e2'};color:${item.consistency==='Yes'?'#166534':'#991b1b'};padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;">${item.consistency}</span></td>
+                <td><span style="background:${item.meeting==='Yes'?'#dbeafe':'#fef3c7'};color:${item.meeting==='Yes'?'#1e40af':'#92400e'};padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;">${item.meeting}</span></td>
+                <td><span style="background:${(item.newJoiners||'No')==='Yes'?'#dcfce7':'#f3e8ff'};color:${(item.newJoiners||'No')==='Yes'?'#166534':'#7c3aed'};padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;">${(item.newJoiners||'No')==='Yes'?'✅ Yes':'👥 No'}</span></td>
+                <td>
+                    <button class="edit-btn" onclick="editEntry(${item.id})">✏️</button>
+                    <button class="delete-btn" onclick="deleteEntry(${item.id})">❌</button>
+                </td>
+                <td><a href="${waLink}" target="_blank" class="wa-link">📱 WA</a></td>
+            </tr>`;
+        });
+
+        const statsEl = document.getElementById('totalStats');
+        const statsText = currentLanguage === 'en'
+            ? `Total Team PV: ${fmtPV(totalTeamPV)} | Members: ${entries.length} | 🔔 Alerts: ${alertCount}`
+            : `மொத்த குழு PV: ${fmtPV(totalTeamPV)} | உறுப்பினர்கள்: ${entries.length} | 🔔 எச்சரிக்கைகள்: ${alertCount}`;
+        statsEl.querySelector('.lang-text').textContent = statsText;
+        if (alertCount > 0) { statsEl.classList.add('has-alerts'); } else { statsEl.classList.remove('has-alerts'); }
+        updateFastStartBanner();
+    }
+
+    function deleteEntry(id) {
+        if(confirm(currentLanguage === 'en' ? "⚠️ Delete this member?" : "⚠️ இந்த உறுப்பினரை நீக்கவா?")) {
+            let entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+            let trash = JSON.parse(localStorage.getItem(STORAGE_KEY_TRASH)) || [];
+            const idx = entries.findIndex(e => e.id === id);
+            if (idx > -1) {
+                trash.push(entries[idx]);
+                entries.splice(idx, 1);
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(entries));
+                localStorage.setItem(STORAGE_KEY_TRASH, JSON.stringify(trash));
+                displayData();
+            }
+        }
+    }
+
+    function buildReportAnalysis(entries) {
+        const total = entries.length;
+        if (total === 0) return '<p style="color:#64748b;">No members added yet.</p>';
+        const active       = entries.filter(e => e.selfPV >= 150).length;
+        const inactive     = entries.filter(e => e.selfPV < 150).length;
+        const hit100       = entries.filter(e => e.selfPV >= 150).length;
+        const low150       = entries.filter(e => e.selfPV >= 150 && e.selfPV < 150).length;
+        const consistency  = entries.filter(e => e.consistency === 'Yes').length;
+        const noConsist    = entries.filter(e => e.consistency === 'No').length;
+        const meetingYes   = entries.filter(e => e.meeting === 'Yes').length;
+        const meetingNo    = entries.filter(e => e.meeting === 'No').length;
+        const withJoiners  = entries.filter(e => e.newJoiners === 'Yes').length;
+        const noJoiners    = entries.filter(e => !e.newJoiners || e.newJoiners === 'No').length;
+        const goodGroupPV  = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const lowGroupPV   = entries.filter(e => !getGroupPVStatus(e.groupPV, e.level).met).length;
+        const fastAchieved = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const fastNeed     = entries.filter(e => !getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const greenMembers = entries.filter(e => e.selfPV >= 150).length;
+        const excellenceThreshold = 150;
+        const pct = (n) => total > 0 ? Math.round((n/total)*100) : 0;
+        const grade = (p) => {
+            if (p >= 80) return { label: '🟢 GOOD', color: '#059669', bg: '#dcfce7' };
+            if (p >= 50) return { label: '🟡 AVERAGE', color: '#b45309', bg: '#fef3c7' };
+            return { label: '🔴 NEEDS FOCUS', color: '#dc2626', bg: '#fee2e2' };
+        };
+        const bar = (pct, color) => `<div style="background:#e2e8f0;border-radius:99px;height:10px;margin:5px 0 0 0;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${color};border-radius:99px;"></div></div>`;
+        const rawScore = Math.round((pct(active)*0.2 + pct(hit100)*0.2 + pct(consistency)*0.2 + pct(meetingYes)*0.15 + pct(withJoiners)*0.15 + pct(goodGroupPV)*0.1));
+        // Green ID proportional scaling: score above 50% is scaled by green ratio if < 26
+        const greenRatio = Math.min(1, greenMembers / excellenceThreshold);
+        const overallScore = greenMembers >= excellenceThreshold ? rawScore
+            : rawScore <= 50 ? rawScore
+            : Math.round(50 + (rawScore - 50) * greenRatio);
+        const overallGrade = (overallScore >= 75 && greenMembers >= excellenceThreshold)
+            ? { emoji:'🏆', label:'Excellent', color:'#059669' }
+            : overallScore >= 75
+                ? { emoji:'⚡', label:'Good (Need 26+ Green Members for Excellent)', color:'#b45309' }
+                : overallScore >= 50
+                    ? { emoji:'⚡', label:'Average', color:'#b45309' }
+                    : { emoji:'🚨', label:'Needs Improvement', color:'#dc2626' };
+        const params = [
+            { name: 'Recruitment (New Joiners)', pct: pct(withJoiners), bad: noJoiners, advice: 'Focus on daily upline conference calls & sharing business opportunity with 5+ prospects daily.' },
+            { name: '150PV Consistency', pct: pct(consistency), bad: noConsist, advice: 'Remind members to order before 14th. Consistency gives ₹4100 voucher benefit.' },
+            { name: 'Meeting Attendance', pct: pct(meetingYes), bad: meetingNo, advice: 'Push for 6PM & 8PM daily meetings. Members who attend meetings grow 3x faster.' },
+            { name: 'Active IDs (Self PV ≥ 100)', pct: pct(active), bad: inactive, advice: 'Any ID below 100 PV will go inactive. Urgent action needed before month end.' },
+            { name: 'Self PV ≥ 150', pct: pct(hit100), bad: low150, advice: 'Members with 150PV earn consistency voucher. Encourage product usage from family first.' },
+            { name: 'Group PV Target Met (Level-wise)', pct: pct(goodGroupPV), bad: lowGroupPV, advice: 'Bronze Dir: 3000 | Silver Dir: 2400 | Gold Dir: 2000 | Others: 3000 PV target.' },
+            { name: '⚡ Fast Start 8% (Distributor: Total PV ≥ 300 / Senior Dist+: Above 8%)', pct: pct(fastAchieved), bad: fastNeed, advice: 'Distributor: Total PV >= 300 = 8% Fast Start. Senior Dist and above already earn 8%+.' },
+        ].sort((a,b) => a.pct - b.pct);
+        const worstParam = params[0];
+        const focusParagraph = `
+        <div style="background:linear-gradient(135deg,#1e293b,#334155);color:white;border-radius:16px;padding:20px;margin-bottom:20px;">
+            <div style="font-size:16px;font-weight:900;margin-bottom:10px;">🔍 NFVT Team Analysis Summary</div>
+            <div style="font-size:13px;line-height:1.9;color:rgba(255,255,255,0.85);">
+                Out of <strong style="color:#fbbf24;">${total} members</strong>, team scored <strong style="color:${overallGrade.color};font-size:16px;"> ${overallScore}%</strong> ${overallGrade.emoji} — <em>${overallGrade.label}</em>.<br>
+                Green Members (Self PV ≥ 150): <strong style="color:${greenMembers>=excellenceThreshold?'#6ee7b7':'#f87171'};">${greenMembers} / ${total}</strong>${greenMembers < excellenceThreshold ? ` <span style="color:#fbbf24;">(Need ${excellenceThreshold-greenMembers} more for Excellent)</span>` : ' ✓'}<br><br>
+                ${params.filter(p=>p.pct<50).length > 0 ? `<strong style="color:#f87171;">⚠️ Critical:</strong> ${params.filter(p=>p.pct<50).map(p=>`<span style="background:rgba(239,68,68,0.2);padding:2px 8px;border-radius:6px;">${p.name} (${p.pct}%)</span>`).join(' · ')}<br><br>` : `<strong style="color:#6ee7b7;">✅ All parameters above 50%!</strong><br><br>`}
+                <strong style="color:#fbbf24;">🎯 #1 Priority:</strong> <span style="color:white;">${worstParam.name} — <strong style="color:#f87171;">${worstParam.pct}%</strong> (${worstParam.bad} members struggling)</span><br>
+                <span style="color:rgba(255,255,255,0.7);font-size:12px;">→ ${worstParam.advice}</span>
+            </div>
+        </div>`;
+        const paramCards = params.map(p => {
+            const g = grade(p.pct);
+            return `<div style="background:${g.bg};border:1.5px solid ${g.color}33;border-radius:12px;padding:12px 15px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:800;font-size:13px;color:#1e293b;">${p.name}</span>
+                    <span style="color:${g.color};font-weight:900;font-size:16px;">${p.pct}%</span>
+                </div>
+                ${bar(p.pct, g.color)}
+                <div style="margin-top:7px;font-size:11.5px;color:#374151;">
+                    ${p.bad > 0 ? `<span style="color:${g.color};font-weight:700;">${p.bad} member${p.bad>1?'s':''} need attention. </span>` : '<span style="color:#059669;font-weight:700;">All on track! </span>'}
+                    ${p.advice}
+                </div>
+            </div>`;
+        }).join('');
+        const topMembers = [...entries].sort((a,b)=>{
+            const tpvA = exactPV((a.selfPV||0)+(a.groupPV||0));
+            const tpvB = exactPV((b.selfPV||0)+(b.groupPV||0));
+            return tpvB - tpvA;
+        }).slice(0,3);
+        const topList = topMembers.map((m,i)=>{
+            const tpv = exactPV((m.selfPV||0)+(m.groupPV||0));
+            return `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><strong>${['🥇','🥈','🥉'][i]} ${m.name}</strong> <span style="color:#64748b;">(${m.distId})</span> — Total PV: <strong style="color:#059669;">${fmtPV(tpv)}</strong></div>`;
+        }).join('');
+        const needsHelp = entries.filter(e => e.selfPV < 100 || e.consistency === 'No' || e.meeting === 'No' || !e.newJoiners || e.newJoiners === 'No').slice(0,5);
+        const needsList = needsHelp.map(m=>{
+            const issues = [];
+            if(m.selfPV<30) issues.push('🚨 Inactive'); else if(m.selfPV<100) issues.push('📊 Low PV');
+            if(m.consistency==='No') issues.push('❌ No 150PV');
+            if(m.meeting==='No') issues.push('🔔 Missed Meeting');
+            if(!m.newJoiners||m.newJoiners==='No') issues.push('👥 No Joiner');
+            if(!getGroupPVStatus(m.groupPV,m.level).met) issues.push('⚠️ Low Group PV');
+            if(isDistributorLevel(m.level) && !getFastStartStatus(m.selfPV, m.groupPV, m.level).achieved) issues.push('⚡ No Fast Start');
+            return `<div style="padding:6px 0;border-bottom:1px solid #fee2e2;font-size:12px;"><strong>${m.name}</strong> <span style="color:#94a3b8;">(${m.distId})</span><br><span style="color:#dc2626;">${issues.join(' · ')}</span></div>`;
+        }).join('');
+        return `${focusParagraph}
+            <div style="font-size:15px;font-weight:900;color:#1e293b;margin:18px 0 10px;">📊 Parameter-wise Performance</div>
+            ${paramCards}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;">
+                <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;padding:16px;">
+                    <div style="font-weight:900;color:#166534;margin-bottom:10px;font-size:13px;">🏆 Top Performers</div>
+                    ${topList || '<div style="color:#94a3b8;font-size:12px;">No data yet</div>'}
+                </div>
+                <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px;padding:16px;">
+                    <div style="font-weight:900;color:#991b1b;margin-bottom:10px;font-size:13px;">🚨 Needs Attention</div>
+                    ${needsList || '<div style="color:#94a3b8;font-size:12px;">All members doing well!</div>'}
+                </div>
+            </div>`;
+    }
+
+    function showReports() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const totalPV = exactPV(entries.reduce((s,e) => exactPV(s + exactPV((e.selfPV||0)+(e.groupPV||0))), 0));
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const { start: bizStart } = getBusinessMonthRange(now);
+        const bizEnd = new Date(bizStart.getFullYear(), bizStart.getMonth() + 1, 2);
+        const lang = currentLanguage;
+        const dayWiseSection = buildDayWiseTable(entries, bizStart, bizEnd, lang);
+        const reportHTML = `
+        <div style="text-align:left;">
+            <div style="background:linear-gradient(135deg,#1e293b,#0f0c29);color:white;border-radius:14px;padding:0;margin-bottom:20px;overflow:hidden;">
+                <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);height:4px;"></div>
+                <div style="padding:16px 18px 14px;text-align:center;">
+                    <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#fcf6ba;">📊 NFVT Monthly Report</div>
+                    <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${months[now.getMonth()]} ${now.getFullYear()} · By <strong style="color:#fbbf24;">${loggedInUser.name}</strong></div>
+                    <div style="background:#0f0c29;border-radius:8px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+                        <div style="text-align:left;"><span style="font-size:13px;font-weight:800;color:#fcf6ba;">${entries.length} Members</span><span style="font-size:11px;color:#94a3b8;"> · Team PV: <strong style="color:#fbbf24;">${fmtPV(totalPV)}</strong></span></div>
+                        <div style="text-align:right;font-size:11px;color:#94a3b8;">Green (PV≥100): <strong style="color:${greenMembers>=26?'#6ee7b7':'#f87171'};">${greenMembers}/${entries.length}</strong> · Business Month: 2nd–1st</div>
+                    </div>
+                </div>
+            </div>
+            ${buildReportAnalysis(entries)}
+            ${dayWiseSection}
+        </div>`;
+        document.getElementById('reportsContent').innerHTML = reportHTML;
+        document.getElementById('reportsModal').style.display = 'flex';
+    }
+
+    function closeReportsModal() { document.getElementById('reportsModal').style.display = 'none'; }
+
+    // ── Shared PDF renderer: renders HTML to multi-page PDF cleanly ──────────
+    // Renders full HTML off-screen, then slices the canvas at safe row boundaries
+    // so table rows / text never get cut mid-way across pages.
+    function renderHtmlToPdfPages(html, filename, delayMs, fontLink) {
+        const A4_W_PT = 595.28, A4_H_PT = 841.89;
+        const SCALE   = 1.5;
+        const PX_W    = 794;           // HTML render width in px
+        const PAGE_H_PX = Math.floor((A4_H_PT / A4_W_PT) * PX_W);  // ≈1123 px per page
+
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = `position:absolute;top:0;left:0;width:${PX_W}px;opacity:0;pointer-events:none;z-index:-9999;`;
+        const container = document.createElement('div');
+        container.innerHTML = html;
+        wrapper.appendChild(container);
+        document.body.appendChild(wrapper);
+
+        const doRender = () => {
+            html2canvas(container, {
+                scale: SCALE, useCORS: true, allowTaint: true,
+                width: PX_W, backgroundColor: '#ffffff',
+                scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: PX_W
+            }).then(fullCanvas => {
+                const totalH = fullCanvas.height;                 // canvas px (scaled)
+                const pageH  = Math.floor(PAGE_H_PX * SCALE);    // page height in canvas px
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation:'portrait', unit:'pt', format:'a4' });
+
+                // Helper: find nearest safe cut point above rawY where a full white/light row exists
+                // Scans up to 60px upward to avoid cutting mid-text
+                const safeY = (rawY) => {
+                    if (rawY >= totalH) return totalH;
+                    const ctx = fullCanvas.getContext('2d');
+                    const scanW = Math.min(fullCanvas.width, 794 * SCALE);
+                    for (let dy = 0; dy < 60 * SCALE; dy++) {
+                        const y = rawY - dy;
+                        if (y <= 0) return 0;
+                        const px = ctx.getImageData(0, y, scanW, 1).data;
+                        let isLight = true;
+                        for (let i = 0; i < px.length; i += 4) {
+                            // Pixel is dark if R<200 and it's not transparent
+                            if (px[i] < 200 && px[i+3] > 30) { isLight = false; break; }
+                        }
+                        if (isLight) return y;
+                    }
+                    return rawY; // fallback: cut at raw position
+                };
+
+                let startY = 0, pageNum = 0;
+                while (startY < totalH) {
+                    const rawEnd = startY + pageH;
+                    const endY   = rawEnd >= totalH ? totalH : safeY(rawEnd);
+                    const sliceH = endY - startY;
+                    if (sliceH <= 0) break;
+
+                    // Create a page-sized canvas slice
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width  = fullCanvas.width;
+                    pageCanvas.height = sliceH;
+                    const pCtx = pageCanvas.getContext('2d');
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillRect(0, 0, pageCanvas.width, sliceH);
+                    pCtx.drawImage(fullCanvas, 0, -startY);
+
+                    const imgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+                    if (pageNum > 0) pdf.addPage();
+                    const imgH = (sliceH / SCALE) * (A4_W_PT / PX_W);
+                    pdf.addImage(imgData, 'JPEG', 0, 0, A4_W_PT, imgH);
+
+                    startY = endY;
+                    pageNum++;
+                    if (pageNum > 30) break; // safety cap
+                }
+                pdf.save(filename);
+                document.body.removeChild(wrapper);
+            }).catch(err => {
+                console.error(err);
+                document.body.removeChild(wrapper);
+                alert('PDF generation error.');
+            });
+        };
+
+        if (fontLink) {
+            // Tamil: wait for fonts
+            document.fonts.ready.then(() => setTimeout(doRender, delayMs));
+        } else {
+            document.fonts.ready.then(() => setTimeout(doRender, delayMs));
+        }
+    }
+
+    // ── Build day-wise activity table ────────────────────────────────────────
+    function buildDayWiseTable(entries, bizStart, bizEnd, lang) {
+        const isTA = lang === 'ta';
+
+        // Generate all calendar days in the business month cycle up to today
+        const todayStr = new Date().toISOString().split('T')[0];
+        const days = [];
+        const cursor = new Date(bizStart);
+        while (cursor < bizEnd) {
+            const ds = cursor.toISOString().split('T')[0];
+            if (ds <= todayStr) days.push(ds);
+            cursor.setDate(cursor.getDate() + 1);
+        }
+        if (days.length === 0) return '';
+
+        // Get edit history for each member:
+        // editHistory[] = array of date strings when that member was edited/added
+        // Fallback: use timestamp/date if no editHistory
+        const getMemberHistory = (e) => {
+            if (e.editHistory && e.editHistory.length > 0) return e.editHistory;
+            const fallback = (e.lastModified||e.timestamp||'').substring(0,10) || e.date || '';
+            return fallback ? [fallback] : [];
+        };
+
+        // Build day → {edited: [{name}], notEdited: [{name}]}
+        const rows = days.map(day => {
+            const edited    = entries.filter(e => getMemberHistory(e).includes(day));
+            const notEdited = entries.filter(e => !getMemberHistory(e).includes(day));
+            return { day, edited, notEdited };
+        });
+
+        // Summary stats
+        const totalDays = days.length;
+        const activeDaysCount   = rows.filter(r => r.edited.length > 0).length;
+        const inactiveDaysCount = totalDays - activeDaysCount;
+        const totalEdits = rows.reduce((s, r) => s + r.edited.length, 0);
+        const avgPerDay  = totalDays > 0 ? Math.round(totalEdits / totalDays) : 0;
+
+        // Labels
+        const hdDate   = isTA ? 'தேதி' : 'Date';
+        const hdCount  = isTA ? 'திருத்தம்' : 'Edited';
+        const hdEdited = isTA ? 'திருத்தப்பட்டவர்கள்' : 'Edited Members';
+        const hdNotEd  = isTA ? 'திருத்தப்படாதவர்கள்' : 'Not Edited';
+        const title    = isTA ? '📅 நாள் வாரியான Follow-up பதிவு' : '📅 Day-wise Follow-up Activity';
+        const noAct    = isTA ? '— செயல்பாடு இல்லை —' : '— no activity —';
+        const allDone  = isTA ? 'அனைவரும் ✓' : 'All ✓';
+
+        const rowsHtml = rows.map(r => {
+            const ec = r.edited.length;
+            const nc = r.notEdited.length;
+            const rowBg   = ec > 0 ? (ec >= Math.ceil(entries.length * 0.5) ? '#f0fdf4' : '#fefce8') : '#fff5f5';
+            const countBg = ec >= Math.ceil(entries.length * 0.5) ? '#dcfce7'
+                          : ec > 0 ? '#fef3c7' : '#fee2e2';
+            const countC  = ec >= Math.ceil(entries.length * 0.5) ? '#166534'
+                          : ec > 0 ? '#92400e' : '#991b1b';
+            const dateObj  = new Date(r.day + 'T00:00:00');
+            const dayLabel = dateObj.toLocaleDateString(isTA ? 'ta-IN' : 'en-IN',
+                { weekday:'short', day:'2-digit', month:'short' });
+            const editedStr = ec > 0
+                ? r.edited.slice(0,5).map(e=>e.name).join(', ') + (ec > 5 ? ` +${ec-5}` : '')
+                : noAct;
+            const notEditedStr = nc > 0
+                ? r.notEdited.slice(0,4).map(e=>e.name).join(', ') + (nc > 4 ? ` +${nc-4}` : '')
+                : allDone;
+            return `<tr style="background:${rowBg};border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 8px;font-size:10px;font-weight:700;white-space:nowrap;color:#1e293b;">${dayLabel}</td>
+                <td style="padding:5px 8px;font-size:11px;font-weight:700;background:${countBg};color:${countC};text-align:center;">${ec}<span style="font-size:9px;font-weight:400;color:#94a3b8;">/${entries.length}</span></td>
+                <td style="padding:5px 8px;font-size:10px;color:${ec>0?'#166534':'#94a3b8'};">${editedStr}</td>
+                <td style="padding:5px 8px;font-size:10px;color:${nc>0?'#991b1b':'#166534'};">${notEditedStr}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+        <div style="margin-top:18px;page-break-inside:avoid;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">${title}</div>
+            <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                <div style="background:#dbeafe;border-radius:8px;padding:9px 14px;text-align:center;flex:1;min-width:70px;">
+                    <div style="font-size:20px;font-weight:700;color:#1d4ed8;">${totalDays}</div>
+                    <div style="font-size:9px;color:#1e40af;font-weight:700;">${isTA?'மொத்த நாட்கள்':'Total Days'}</div>
+                </div>
+                <div style="background:#dcfce7;border-radius:8px;padding:9px 14px;text-align:center;flex:1;min-width:70px;">
+                    <div style="font-size:20px;font-weight:700;color:#166534;">${activeDaysCount}</div>
+                    <div style="font-size:9px;color:#166534;font-weight:700;">${isTA?'Follow-up நாட்கள்':'Active Days'}</div>
+                </div>
+                <div style="background:#fee2e2;border-radius:8px;padding:9px 14px;text-align:center;flex:1;min-width:70px;">
+                    <div style="font-size:20px;font-weight:700;color:#991b1b;">${inactiveDaysCount}</div>
+                    <div style="font-size:9px;color:#991b1b;font-weight:700;">${isTA?'தவறிய நாட்கள்':'Missed Days'}</div>
+                </div>
+                <div style="background:#fef3c7;border-radius:8px;padding:9px 14px;text-align:center;flex:1;min-width:70px;">
+                    <div style="font-size:20px;font-weight:700;color:#92400e;">${avgPerDay}</div>
+                    <div style="font-size:9px;color:#92400e;font-weight:700;">${isTA?'நாளுக்கு சராசரி':'Avg/Day'}</div>
+                </div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;">
+                <thead><tr style="background:#1e293b;color:#fcf6ba;">
+                    <th style="padding:7px 8px;text-align:left;min-width:90px;">${hdDate}</th>
+                    <th style="padding:7px 8px;text-align:center;min-width:60px;">${hdCount}</th>
+                    <th style="padding:7px 8px;text-align:left;">${hdEdited}</th>
+                    <th style="padding:7px 8px;text-align:left;">${hdNotEd}</th>
+                </tr></thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        </div>`;
+    }
+
+    function downloadMonthlyReport() {
+        if (currentLanguage === 'ta') { downloadMonthlyReport_Tamil(); return; }
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const { start: bizStart } = getBusinessMonthRange(now);
+        const { end: bizEnd } = getBusinessMonthRange(now);
+        const bizLabel = months[bizStart.getMonth()] + ' ' + bizStart.getFullYear() + ' Cycle (2nd–1st)';
+        const dayWiseHtml = buildDayWiseTable(entries, bizStart, bizEnd, 'en');
+        const totalPV = exactPV(entries.reduce((s,e) => exactPV(s + exactPV((e.selfPV||0)+(e.groupPV||0))), 0));
+        const total = entries.length;
+        const pct = (n) => total > 0 ? Math.round((n/total)*100) : 0;
+        const active      = entries.filter(e => e.selfPV >= 150).length;
+        const consist     = entries.filter(e => e.consistency === 'Yes').length;
+        const goodGPV     = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const meetYes     = entries.filter(e => e.meeting === 'Yes').length;
+        const joinYes     = entries.filter(e => e.newJoiners === 'Yes').length;
+        const fsAchieved  = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        const rawOverall = Math.round((pct(active)*0.2+pct(entries.filter(e=>e.selfPV>=100).length)*0.2+pct(consist)*0.2+pct(meetYes)*0.15+pct(joinYes)*0.15+pct(goodGPV)*0.1));
+        const greenRatio = Math.min(1, greenMembers / excellenceThreshold);
+        const overall = greenMembers >= excellenceThreshold ? rawOverall
+            : rawOverall <= 50 ? rawOverall
+            : Math.round(50 + (rawOverall - 50) * greenRatio);
+        const overallLabel = (overall>=75&&greenMembers>=excellenceThreshold)?'Excellent':overall>=75?'Good (Need 26+ Green for Excellent)':overall>=50?'Average':'Needs Improvement';
+        const gradeColor = (p) => p>=75?'#059669':p>=50?'#b45309':'#dc2626';
+        const gradeText  = (p) => p>=75?'GOOD':p>=50?'AVERAGE':'NEEDS FOCUS';
+        const barHtml = (p,c) => `<div style="background:#e2e8f0;border-radius:4px;height:8px;"><div style="width:${p}%;height:100%;background:${c};border-radius:4px;"></div></div>`;
+
+        const params = [
+            {label:'Recruitment (New Joiners)',          pct:pct(joinYes),  count:joinYes,  bad:total-joinYes},
+            {label:'150PV Consistency (CNC)',             pct:pct(consist),  count:consist,  bad:total-consist},
+            {label:'Meeting Attendance',                  pct:pct(meetYes),  count:meetYes,  bad:total-meetYes},
+            {label:'Active IDs (Self PV >= 100)',          pct:pct(active),   count:active,   bad:total-active},
+            {label:'Group PV Target (Level-wise)',        pct:pct(goodGPV),  count:goodGPV,  bad:total-goodGPV},
+            {label:'Fast Start 8% (Dist>=300 / Snr+)',   pct:pct(fsAchieved),count:fsAchieved,bad:total-fsAchieved},
+        ];
+
+        const topMembers = [...entries].sort((a,b)=>{
+            return exactPV((b.selfPV||0)+(b.groupPV||0)) - exactPV((a.selfPV||0)+(a.groupPV||0));
+        }).slice(0,5);
+        const needsHelp = entries.filter(e=>e.selfPV<100||e.consistency==='No'||e.meeting==='No'||!e.newJoiners||e.newJoiners==='No').slice(0,8);
+
+        const rowsHtml = entries.map(e => {
+            const gvs = getGroupPVStatus(e.groupPV, e.level);
+            const fss = getFastStartStatus(e.selfPV, e.groupPV, e.level);
+            const tpv = exactPV((e.selfPV||0)+(e.groupPV||0));
+            const pvBg = e.selfPV>=100?'#dcfce7':e.selfPV>=150?'#fef3c7':'#fee2e2';
+            const pvC  = e.selfPV>=100?'#166534':e.selfPV>=150?'#92400e':'#991b1b';
+            const fsCell = fss.reason==='above_distributor'?'👑 Above 8%':fss.achieved?'⚡ OK':'Need '+fmtPV(exactPV(300-tpv<0?0:300-tpv))+' ('+fmtPV(tpv)+'/300)';
+            const fsBg = fss.reason==='above_distributor'?'#ede9fe':fss.achieved?'#dcfce7':'#fee2e2';
+            const fsC  = fss.reason==='above_distributor'?'#5b21b6':fss.achieved?'#166534':'#991b1b';
+            const gpvBg = gvs.met?'#dcfce7':'#fee2e2';
+            const gpvC  = gvs.met?'#166534':'#991b1b';
+            return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 6px;font-size:10px;font-weight:700;">${e.name}</td>
+                <td style="padding:5px 6px;font-size:9px;color:#64748b;">${e.distId}</td>
+                <td style="padding:5px 6px;font-size:9px;">${e.level.replace('Director','Dir.')}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${pvBg};color:${pvC};font-weight:700;text-align:center;">${fmtPV(e.selfPV)}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${gpvBg};color:${gpvC};font-weight:700;">${fmtPV(e.groupPV)}/${gvs.target}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.consistency==='Yes'?'#dcfce7':'#fee2e2'};color:${e.consistency==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.consistency==='Yes'?'✓':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.meeting==='Yes'?'#dcfce7':'#fee2e2'};color:${e.meeting==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.meeting==='Yes'?'✓':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${(e.newJoiners||'No')==='Yes'?'#dcfce7':'#fee2e2'};color:${(e.newJoiners||'No')==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${(e.newJoiners||'No')==='Yes'?'✓':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${fsBg};color:${fsC};font-weight:700;text-align:center;">${fsCell}</td>
+                <td style="padding:5px 6px;font-size:9px;">${e.date}</td>
+            </tr>`;
+        }).join('');
+
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <style>*{font-family:Arial,sans-serif;box-sizing:border-box;}body{margin:0;padding:20px;background:#fff;color:#1e293b;font-size:12px;}</style>
+        </head><body>
+        <div style="background:#1e293b;color:#fcf6ba;padding:0;border-radius:10px;margin-bottom:14px;overflow:hidden;">
+            <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);height:4px;"></div>
+            <div style="padding:10px 20px 4px;text-align:center;font-size:9px;color:#bf953f;letter-spacing:3px;font-weight:700;">NFVT · VESTIGE MARKETING · MONTHLY REPORT</div>
+            <div style="padding:4px 20px 10px;text-align:center;font-size:18px;font-weight:700;color:#fcf6ba;">NFVT Monthly Report</div>
+            <div style="background:#0f0c29;margin:0 16px 14px;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-size:14px;font-weight:700;color:#fcf6ba;">${loggedInUser.name}</div>
+                    <div style="font-size:10px;color:#94a3b8;">ID: ${loggedInUser.id} · ${now.toLocaleDateString()}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:22px;font-weight:700;color:${gradeColor(overall)};">${overall}%</div>
+                    <div style="font-size:9px;color:#94a3b8;">${overallLabel}</div>
+                </div>
+            </div>
+            <div style="padding:0 16px 12px;font-size:10px;color:#94a3b8;text-align:center;">Business Month: ${bizLabel} &nbsp;|&nbsp; Members: ${total} &nbsp;|&nbsp; Team PV: ${fmtPV(totalPV)}</div>
+        </div>
+        <div style="background:${greenMembers>=excellenceThreshold?'#f0fdf4':'#fef9c3'};border:1.5px solid ${greenMembers>=excellenceThreshold?'#86efac':'#fde047'};border-radius:8px;padding:9px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:12px;">Green Members (Self PV >= 100)</span>
+            <span style="font-size:15px;font-weight:700;color:${greenMembers>=excellenceThreshold?'#059669':'#b45309'};">${greenMembers} / ${total}${greenMembers<excellenceThreshold?' (Need '+(excellenceThreshold-greenMembers)+' more)':' ✓'}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">% Performance Analysis</div>
+        ${params.map(p=>`<div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:12px;margin-bottom:5px;">${p.label}</div>
+                ${barHtml(p.pct, gradeColor(p.pct))}
+            </div>
+            <div style="text-align:right;min-width:90px;">
+                <span style="font-size:18px;font-weight:700;color:${gradeColor(p.pct)};">${p.pct}%</span><br>
+                <span style="font-size:10px;color:#64748b;">${p.count}/${total}</span><br>
+                <span style="font-size:10px;font-weight:700;color:${gradeColor(p.pct)};">${gradeText(p.pct)}</span>
+            </div>
+        </div>`).join('')}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px;">
+                <div style="font-weight:700;color:#166534;margin-bottom:8px;font-size:12px;">🏆 Top Performers</div>
+                ${topMembers.map((m,i)=>{const tpv=exactPV((m.selfPV||0)+(m.groupPV||0));return`<div style="padding:4px 0;border-bottom:1px solid #dcfce7;font-size:11px;">${['🥇','🥈','🥉','4.','5.'][i]} <strong>${m.name}</strong> — ${fmtPV(tpv)} PV</div>`;}).join('')}
+            </div>
+            <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:12px;">
+                <div style="font-weight:700;color:#991b1b;margin-bottom:8px;font-size:12px;">🚨 Needs Attention</div>
+                ${needsHelp.map(m=>{
+                    const iss=[];
+                    if(m.selfPV<30)iss.push('Inactive');else if(m.selfPV<100)iss.push('Low PV');
+                    if(m.consistency==='No')iss.push('No 150PV');
+                    if(m.meeting==='No')iss.push('No Meeting');
+                    if(!m.newJoiners||m.newJoiners==='No')iss.push('No Joiner');
+                    if(isDistributorLevel(m.level)&&!getFastStartStatus(m.selfPV,m.groupPV,m.level).achieved)iss.push('No Fast Start');
+                    return `<div style="padding:4px 0;border-bottom:1px solid #fee2e2;font-size:10px;"><strong>${m.name}</strong><br><span style="color:#dc2626;">${iss.join(' · ')}</span></div>`;
+                }).join('')}
+            </div>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">Member Details</div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;">
+            <thead><tr style="background:#1e293b;color:#fcf6ba;">
+                <th style="padding:6px;text-align:left;">Name</th>
+                <th style="padding:6px;">ID</th>
+                <th style="padding:6px;">Level</th>
+                <th style="padding:6px;">Self PV</th>
+                <th style="padding:6px;">Group PV/Target</th>
+                <th style="padding:6px;">150PV</th>
+                <th style="padding:6px;">Meeting</th>
+                <th style="padding:6px;">Joiner</th>
+                <th style="padding:6px;">Fast Start</th>
+                <th style="padding:6px;">Date</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        ${dayWiseHtml}
+        <div style="margin-top:12px;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;line-height:1.7;">
+            * Group PV Target: Bronze Dir=3000 | Silver Dir=2400 | Gold Dir=2000 | Others=3000 &nbsp;|&nbsp;
+            Fast Start: Distributor Total PV >= 300 = 8% | Senior Dist+ already earn 8%+ &nbsp;|&nbsp;
+            Excellent = Score >= 75% AND 26+ green members &nbsp;|&nbsp; Business month: 2nd to 1st
+        </div>
+        </body></html>`;
+
+        renderHtmlToPdfPages(html, `nfvt_monthly_report_${loggedInUser.id}_${now.toISOString().split('T')[0]}.pdf`, 2000);
+    }
+
+    // CHANGE 3 & 4: Tamil Monthly Report — Tamil font @import + increased delay + 26-green gate
+    function downloadMonthlyReport_Tamil() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const months_ta = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+        const { start: bizStart } = getBusinessMonthRange(now);
+        const { end: bizEnd_ta } = getBusinessMonthRange(now);
+        const bizLabel = months_ta[bizStart.getMonth()] + ' ' + bizStart.getFullYear() + ' சுழற்சி (2-1)';
+        const dayWiseHtmlTa = buildDayWiseTable(entries, bizStart, bizEnd_ta, 'ta');
+        const totalPV = exactPV(entries.reduce((s,e) => exactPV(s + exactPV((e.selfPV||0)+(e.groupPV||0))), 0));
+        const total = entries.length;
+        const pct = (n) => total>0?Math.round((n/total)*100):0;
+        const active = entries.filter(e=>e.selfPV>=150).length;
+        const consist = entries.filter(e=>e.consistency==='Yes').length;
+        const goodGPV = entries.filter(e=>getGroupPVStatus(e.groupPV,e.level).met).length;
+        const meetYes = entries.filter(e=>e.meeting==='Yes').length;
+        const joinYes = entries.filter(e=>e.newJoiners==='Yes').length;
+        const fsAchieved = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        const rawOverall = Math.round((pct(active)*0.2+pct(entries.filter(e=>e.selfPV>=100).length)*0.2+pct(consist)*0.2+pct(meetYes)*0.15+pct(joinYes)*0.15+pct(goodGPV)*0.1));
+        // Proportional green scaling
+        const greenRatioTa = Math.min(1, greenMembers / excellenceThreshold);
+        const overall = greenMembers >= excellenceThreshold ? rawOverall
+            : rawOverall <= 50 ? rawOverall
+            : Math.round(50 + (rawOverall - 50) * greenRatioTa);
+        // CHANGE 4: Tamil monthly — 26 green gate for Excellent
+        const overallLabel = (overall>=75&&greenMembers>=excellenceThreshold)?'சிறப்பான நிலை':overall>=75?'நல்லது (26+ பச்சை உறுப்பினர்கள் தேவை)':overall>=50?'சராசரி':'மேம்படுத்தல் தேவை';
+        const gradeColor = (p) => p>=75?'#059669':p>=50?'#b45309':'#dc2626';
+        const gradeText = (p) => p>=75?'நல்லது':p>=50?'சராசரி':'கவனிக்கவும்';
+        const barHtml = (p,c) => `<div style="background:#e2e8f0;border-radius:4px;height:8px;"><div style="width:${p}%;height:100%;background:${c};border-radius:4px;"></div></div>`;
+
+        const params = [
+            {label:'புதிய சேர்க்கை',pct:pct(joinYes),count:joinYes,bad:total-joinYes},
+            {label:'150PV தொடர்ச்சி',pct:pct(consist),count:consist,bad:total-consist},
+            {label:'கூட்டம் வருகை',pct:pct(meetYes),count:meetYes,bad:total-meetYes},
+            {label:'செயலில் உள்ள IDs (PV>=30)',pct:pct(active),count:active,bad:total-active},
+            {label:'குழு PV இலக்கு (நிலை வாரியாக)',pct:pct(goodGPV),count:goodGPV,bad:total-goodGPV},
+            {label:'⚡ Fast Start 8% (Dist: PV>=300 / Senior Dist+: Above 8%)',pct:pct(fsAchieved),count:fsAchieved,bad:total-fsAchieved},
+        ];
+        const topMembers = [...entries].sort((a,b)=>{
+            const tpvA = exactPV((a.selfPV||0)+(a.groupPV||0));
+            const tpvB = exactPV((b.selfPV||0)+(b.groupPV||0));
+            return tpvB - tpvA;
+        }).slice(0,5);
+        const needsHelp = entries.filter(e=>e.selfPV<100||e.consistency==='No'||e.meeting==='No'||!e.newJoiners||e.newJoiners==='No').slice(0,8);
+
+        const rowsHtml = entries.map(e=>{
+            const gvs=getGroupPVStatus(e.groupPV,e.level);
+            const fs=getFastStartStatus(e.selfPV, e.groupPV, e.level);
+            const tpv = exactPV((e.selfPV||0)+(e.groupPV||0));
+            const pvBg=e.selfPV>=100?'#dcfce7':e.selfPV>=150?'#fef3c7':'#fee2e2';
+            const pvC=e.selfPV>=100?'#166534':e.selfPV>=150?'#92400e':'#991b1b';
+            const fsCellTa = fs.reason==='above_distributor'?'👑 8%+ நிலை':fs.achieved?'⚡ ✓':'Need '+fmtPV(exactPV(300-tpv<0?0:300-tpv))+' ('+fmtPV(tpv)+'/300)';
+            const fsBg = fs.reason==='above_distributor'?'#ede9fe':fs.achieved?'#dcfce7':'#fee2e2';
+            const fsC  = fs.reason==='above_distributor'?'#5b21b6':fs.achieved?'#166534':'#991b1b';
+            const gpvBg = gvs.met?'#dcfce7':'#fee2e2';
+            const gpvC  = gvs.met?'#166534':'#991b1b';
+            return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 6px;font-size:10px;font-weight:700;">${e.name}</td>
+                <td style="padding:5px 6px;font-size:9px;color:#64748b;">${e.distId}</td>
+                <td style="padding:5px 6px;font-size:9px;">${e.level.replace('Director','Dir.')}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${pvBg};color:${pvC};font-weight:700;text-align:center;">${fmtPV(e.selfPV)}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${gpvBg};color:${gpvC};font-weight:700;">${fmtPV(e.groupPV)}/${gvs.target}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.consistency==='Yes'?'#dcfce7':'#fee2e2'};color:${e.consistency==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.consistency==='Yes'?'✓':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.meeting==='Yes'?'#dcfce7':'#fee2e2'};color:${e.meeting==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.meeting==='Yes'?'✓':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${(e.newJoiners||'No')==='Yes'?'#dcfce7':'#fee2e2'};color:${(e.newJoiners||'No')==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${(e.newJoiners||'No')==='Yes'?'✓':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${fsBg};color:${fsC};font-weight:700;text-align:center;">${fsCellTa}</td>
+                <td style="padding:5px 6px;font-size:9px;">${e.date}</td>
+            </tr>`;
+        }).join('');
+
+        // CHANGE 3: Added @import for Tamil font inside <style> to ensure rendering
+        const html = `<!DOCTYPE html><html><head>
+        <meta charset="UTF-8">
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap');
+        *{font-family:'Noto Sans Tamil',sans-serif!important;} body{margin:0;padding:20px;background:#fff;color:#1e293b;font-size:12px;}
+        </style>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+        </head><body>
+        <div style="background:#1e293b;color:#fcf6ba;padding:0;border-radius:10px;margin-bottom:14px;overflow:hidden;">
+            <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);height:4px;"></div>
+            <div style="padding:14px 20px 4px;text-align:center;font-size:10px;color:#bf953f;letter-spacing:3px;font-weight:700;">✦ NFVT · VESTIGE MARKETING · மாதாந்திர அறிக்கை ✦</div>
+            <div style="padding:4px 20px 10px;text-align:center;font-size:18px;font-weight:700;color:#fcf6ba;">NFVT மாதாந்திர அறிக்கை</div>
+            <div style="background:#0f0c29;margin:0 16px 14px;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-size:14px;font-weight:700;color:#fcf6ba;">${loggedInUser.name}</div>
+                    <div style="font-size:10px;color:#94a3b8;">ID: ${loggedInUser.id} &nbsp;·&nbsp; ${now.toLocaleDateString('ta-IN')}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:20px;font-weight:700;color:${overall>=75?'#6ee7b7':overall>=50?'#fbbf24':'#f87171'};">${overall}%</div>
+                    <div style="font-size:9px;color:#94a3b8;">${overallLabel}</div>
+                </div>
+            </div>
+            <div style="padding:0 16px 12px;font-size:10px;color:#94a3b8;text-align:center;">வணிக மாதம்: ${bizLabel} &nbsp;|&nbsp; உறுப்பினர்கள்: ${total} &nbsp;|&nbsp; குழு PV: ${fmtPV(totalPV)}</div>
+        </div>
+        <div style="background:${gradeColor(overall)};color:white;padding:12px;border-radius:8px;text-align:center;margin-bottom:14px;font-size:14px;font-weight:700;">
+            மொத்த குழு மதிப்பு: ${overall}% — ${overallLabel}
+        </div>
+        <div style="background:${greenMembers>=excellenceThreshold?'#f0fdf4':'#fef9c3'};border:1.5px solid ${greenMembers>=excellenceThreshold?'#86efac':'#fde047'};border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;">பச்சை உறுப்பினர்கள் (Self PV >= 100)</span>
+            <span style="font-size:15px;font-weight:700;color:${greenMembers>=excellenceThreshold?'#059669':'#b45309'};">${greenMembers} / ${total}${greenMembers<excellenceThreshold?' ('+(excellenceThreshold-greenMembers)+' மேலும் தேவை)':' ✓'}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">📊 செயல்திறன் பகுப்பாய்வு</div>
+        ${params.map(p=>`<div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">${p.label}</div>${barHtml(p.pct,gradeColor(p.pct))}</div>
+            <div style="text-align:right;min-width:90px;">
+                <span style="font-size:16px;font-weight:700;color:${gradeColor(p.pct)};">${p.pct}%</span><br>
+                <span style="font-size:10px;color:#64748b;">${p.count}/${total}</span><br>
+                <span style="font-size:10px;font-weight:700;color:${gradeColor(p.pct)};">${gradeText(p.pct)}</span>
+            </div>
+        </div>`).join('')}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;">
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px;">
+                <div style="font-weight:700;color:#166534;margin-bottom:8px;font-size:12px;">🏆 சிறந்த உறுப்பினர்கள்</div>
+                ${topMembers.map((m,i)=>{const tpv=exactPV((m.selfPV||0)+(m.groupPV||0));return`<div style="padding:4px 0;border-bottom:1px solid #dcfce7;font-size:11px;">${['🥇','🥈','🥉','4.','5.'][i]} <strong>${m.name}</strong> — ${fmtPV(tpv)} PV</div>`;}).join('')}
+            </div>
+            <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:12px;">
+                <div style="font-weight:700;color:#991b1b;margin-bottom:8px;font-size:12px;">🚨 கவனம் தேவை</div>
+                ${needsHelp.map(m=>{
+                    const iss=[];
+                    if(m.selfPV<30)iss.push('செயலற்றது');else if(m.selfPV<100)iss.push('குறைந்த PV');
+                    if(m.consistency==='No')iss.push('150PV இல்லை');
+                    if(m.meeting==='No')iss.push('கூட்டம் இல்லை');
+                    if(!m.newJoiners||m.newJoiners==='No')iss.push('சேர்க்கை இல்லை');
+                    if(isDistributorLevel(m.level)&&!getFastStartStatus(m.selfPV, m.groupPV, m.level).achieved) iss.push('Fast Start இல்லை');
+                    return `<div style="padding:4px 0;border-bottom:1px solid #fee2e2;font-size:10px;"><strong>${m.name}</strong><br><span style="color:#dc2626;">${iss.join(' · ')}</span></div>`;
+                }).join('')}
+            </div>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">👥 உறுப்பினர் விவரங்கள் (முழு அட்டவணை)</div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;">
+            <thead><tr style="background:#1e293b;color:#fcf6ba;">
+                <th style="padding:6px;text-align:left;">பெயர்</th><th style="padding:6px;">ID</th>
+                <th style="padding:6px;">நிலை</th><th style="padding:6px;">சொந்த PV</th>
+                <th style="padding:6px;">குழு PV/இலக்கு</th><th style="padding:6px;">150PV</th>
+                <th style="padding:6px;">கூட்டம்</th><th style="padding:6px;">சேர்க்கை</th><th style="padding:6px;">⚡8%</th><th style="padding:6px;">தேதி</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:12px;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;">
+            குழு PV இலக்கு: Bronze Dir=3000 | Silver Dir=2400 | Gold Dir=2000 | மற்றவர்கள்=3000 &nbsp;|&nbsp; Fast Start 8%: Distributor மட்டும் மொத்த PV >= 300 | Senior Dist+ ஏற்கனவே 8%+ | சிறப்பான நிலைக்கு 26+ பச்சை உறுப்பினர்கள் தேவை
+        </div>
+        </body></html>`;
+
+        renderHtmlToPdfPages(html, `nfvt_monthly_report_tamil_${loggedInUser.id}_${now.toISOString().split('T')[0]}.pdf`, 2800, true);
+    }
+
+    function downloadPDF() {
+        if (currentLanguage === 'ta') { downloadPDF_Tamil(); } else { downloadPDF_English(); }
+    }
+
+    // CHANGE 3 & 4: Tamil Daily PDF — @import + increased delay + 26-green gate
+    function downloadPDF_Tamil() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        const total = entries.length;
+        const pct = (n) => total > 0 ? Math.round((n/total)*100) : 0;
+        const active      = entries.filter(e => e.selfPV >= 150).length;
+        const hit100Ta    = entries.filter(e => e.selfPV >= 100).length;
+        const consist     = entries.filter(e => e.consistency === 'Yes').length;
+        const goodGroupPV = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const fsAchieved  = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const meetingYes  = entries.filter(e => e.meeting === 'Yes').length;
+        const recruitYes  = entries.filter(e => e.newJoiners === 'Yes').length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        // Same formula as monthly for consistency
+        const rawOverallTa = Math.round((pct(active)*0.2 + pct(hit100Ta)*0.2 + pct(consist)*0.2 + pct(meetingYes)*0.15 + pct(recruitYes)*0.15 + pct(goodGroupPV)*0.1));
+        const greenRatioTaD = Math.min(1, greenMembers / excellenceThreshold);
+        const overall = greenMembers >= excellenceThreshold ? rawOverallTa
+            : rawOverallTa <= 50 ? rawOverallTa
+            : Math.round(50 + (rawOverallTa - 50) * greenRatioTaD);
+        // CHANGE 4: Tamil daily PDF — 26 green gate
+        const overallLabel = (overall>=75&&greenMembers>=excellenceThreshold)?'சிறப்பான நிலை':overall>=75?'நல்லது (26+ பச்சை உறுப்பினர்கள் தேவை)':overall>=50?'சராசரி':'மேம்படுத்தல் தேவை';
+        const gradeText = (p) => p>=75?'நல்லது':p>=50?'சராசரி':'கவனிக்கவும்';
+        const gradeColor = (p) => p>=75?'#059669':p>=50?'#b45309':'#dc2626';
+        const totalPV = exactPV(entries.reduce((s,e) => exactPV(s + exactPV((e.selfPV||0)+(e.groupPV||0))), 0));
+        const barHtml = (pct, color) => `<div style="background:#e2e8f0;border-radius:4px;height:8px;width:100%;"><div style="width:${pct}%;height:100%;background:${color};border-radius:4px;"></div></div>`;
+
+        const params = [
+            { label:'செயலில் உள்ள IDs (PV>=30)',              adj:pct(active),      count:active },
+            { label:'Self PV >= 100 (பச்சை IDs)',              adj:pct(hit100Ta),    count:hit100Ta },
+            { label:'150PV தொடர்ச்சி (CNC)',                   adj:pct(consist),     count:consist },
+            { label:'கூட்டம் வருகை',                           adj:pct(meetingYes),  count:meetingYes },
+            { label:'புதிய சேர்க்கை',                          adj:pct(recruitYes),  count:recruitYes },
+            { label:'குழு PV இலக்கு (நிலை வாரியாக)',            adj:pct(goodGroupPV), count:goodGroupPV },
+            { label:'⚡ Fast Start 8% (Dist: PV>=300 / Snr+)', adj:pct(fsAchieved),  count:fsAchieved },
+        ];
+
+        const rowsHtml = entries.map(e => {
+            const gvs = getGroupPVStatus(e.groupPV, e.level);
+            const fss = getFastStartStatus(e.selfPV, e.groupPV, e.level);
+            const tpv = exactPV((e.selfPV||0)+(e.groupPV||0));
+            const pvBg = e.selfPV>=100?'#dcfce7':e.selfPV>=150?'#fef3c7':'#fee2e2';
+            const pvColor = e.selfPV>=100?'#166534':e.selfPV>=150?'#92400e':'#991b1b';
+            const fsCellTa = fss.reason==='above_distributor'?'👑 8%+ நிலை':fss.achieved?'⚡ ✓':'Need '+fmtPV(exactPV(300-tpv<0?0:300-tpv))+' ('+fmtPV(tpv)+'/300)';
+            const fsBg = fss.reason==='above_distributor'?'#ede9fe':fss.achieved?'#dcfce7':'#fee2e2';
+            const fsC  = fss.reason==='above_distributor'?'#5b21b6':fss.achieved?'#166534':'#991b1b';
+            const gpvBg = gvs.met?'#dcfce7':'#fee2e2';
+            const gpvC  = gvs.met?'#166534':'#991b1b';
+            return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 6px;font-size:11px;font-weight:700;">${e.name}</td>
+                <td style="padding:5px 6px;font-size:10px;color:#64748b;">${e.distId}</td>
+                <td style="padding:5px 6px;font-size:11px;background:${pvBg};color:${pvColor};font-weight:700;text-align:center;">${fmtPV(e.selfPV)}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.consistency==='Yes'?'#dcfce7':'#fee2e2'};color:${e.consistency==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.consistency==='Yes'?'✓ ஆம்':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.meeting==='Yes'?'#dcfce7':'#fee2e2'};color:${e.meeting==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.meeting==='Yes'?'✓ ஆம்':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${(e.newJoiners||'No')==='Yes'?'#dcfce7':'#fee2e2'};color:${(e.newJoiners||'No')==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${(e.newJoiners||'No')==='Yes'?'✓ ஆம்':'✗ இல்லை'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${gpvBg};color:${gpvC};font-weight:700;">${fmtPV(e.groupPV)} / ${gvs.target}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${fsBg};color:${fsC};font-weight:700;text-align:center;">${fsCellTa}</td>
+                <td style="padding:5px 6px;font-size:10px;">${e.date}</td>
+            </tr>`;
+        }).join('');
+
+        // CHANGE 3: @import added for Tamil font in <style>
+        const html = `<!DOCTYPE html><html><head>
+        <meta charset="UTF-8">
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap');
+        body{font-family:'Noto Sans Tamil',sans-serif;margin:0;padding:20px;background:#fff;color:#1e293b;font-size:12px;}h1,h2,h3,p,td,th,span,div{font-family:'Noto Sans Tamil',sans-serif!important;}
+        </style>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+        </head><body>
+        <div style="background:#1e293b;color:#fcf6ba;padding:0;border-radius:10px;margin-bottom:16px;overflow:hidden;">
+            <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);height:4px;"></div>
+            <div style="padding:10px 20px 4px;text-align:center;font-size:9px;color:#bf953f;letter-spacing:3px;font-weight:700;">✦ NFVT · VESTIGE MARKETING · அன்றாட அறிக்கை ✦</div>
+            <div style="padding:4px 20px 10px;text-align:center;font-size:17px;font-weight:700;color:#fcf6ba;">NFVT குழு அன்றாட அறிக்கை</div>
+            <div style="background:#0f0c29;margin:0 16px 14px;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-size:14px;font-weight:700;color:#fcf6ba;">${loggedInUser.name}</div>
+                    <div style="font-size:10px;color:#94a3b8;">ID: ${loggedInUser.id} &nbsp;·&nbsp; ${now.toLocaleDateString('ta-IN')}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:20px;font-weight:700;color:${overall>=75?'#6ee7b7':overall>=50?'#fbbf24':'#f87171'};">${overall}%</div>
+                    <div style="font-size:9px;color:#94a3b8;">${overallLabel}</div>
+                </div>
+            </div>
+            <div style="padding:0 16px 12px;font-size:10px;color:#94a3b8;text-align:center;">உறுப்பினர்கள்: ${total} &nbsp;|&nbsp; குழு PV: ${fmtPV(totalPV)} &nbsp;|&nbsp; தேதி: ${now.toLocaleDateString('ta-IN')}</div>
+        </div>
+        <div style="background:${overall>=75?'#059669':overall>=50?'#b45309':'#dc2626'};color:white;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px;font-size:15px;font-weight:700;">
+            மொத்த குழு மதிப்பு: ${overall}% — ${overallLabel}
+        </div>
+        <div style="background:${greenMembers>=excellenceThreshold?'#f0fdf4':'#fef9c3'};border:1.5px solid ${greenMembers>=excellenceThreshold?'#86efac':'#fde047'};border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;">பச்சை உறுப்பினர்கள் (Self PV >= 100)</span>
+            <span style="font-size:15px;font-weight:700;color:${greenMembers>=excellenceThreshold?'#059669':'#b45309'};">${greenMembers} / ${total}${greenMembers<excellenceThreshold?' ('+(excellenceThreshold-greenMembers)+' மேலும் தேவை)':' ✓'}</span>
+        </div>
+        <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">📊 செயல்திறன் சுருக்கம் (அன்றாட)</div>
+            ${params.map(p=>`<div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+                <div style="flex:1;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">${p.label}</div>${barHtml(p.adj,gradeColor(p.adj))}</div>
+                <div style="text-align:right;min-width:80px;">
+                    <span style="font-size:16px;font-weight:700;color:${gradeColor(p.adj)};">${p.adj}%</span><br>
+                    <span style="font-size:10px;color:#64748b;">${p.count}/${total} உறுப்பினர்கள்</span><br>
+                    <span style="font-size:10px;font-weight:700;color:${gradeColor(p.adj)};">${gradeText(p.adj)}</span>
+                </div>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">👥 உறுப்பினர் விவரங்கள்</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr style="background:#1e293b;color:#fcf6ba;">
+                <th style="padding:7px 6px;text-align:left;">பெயர்</th><th style="padding:7px 6px;">ID</th>
+                <th style="padding:7px 6px;">சொந்த PV</th><th style="padding:7px 6px;">150PV</th>
+                <th style="padding:7px 6px;">கூட்டம்</th><th style="padding:7px 6px;">சேர்க்கை</th>
+                <th style="padding:7px 6px;">குழு PV/இலக்கு</th><th style="padding:7px 6px;">⚡8%</th><th style="padding:7px 6px;">தேதி</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        ${dayWiseHtmlTa}
+        <div style="margin-top:14px;font-size:10px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px;">
+            * Fast Start 8%: Distributor = மொத்த PV >= 300 | Senior Dist+ = ஏற்கனவே 8%+ (👑 நிலை) &nbsp;|&nbsp; குழு PV இலக்கு: Bronze=3000 | Silver=2400 | Gold=2000 &nbsp;|&nbsp; சிறப்பான நிலை = 75%+ மதிப்பு மற்றும் 26+ பச்சை உறுப்பினர்கள்
+        </div>
+        </body></html>`;
+
+        renderHtmlToPdfPages(html, `nfvt_daily_report_tamil_${loggedInUser.id}_${todayStr}.pdf`, 2500, true);
+    }
+
+    function downloadPDF_English() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        const total = entries.length;
+        const pct = (n) => total > 0 ? Math.round((n/total)*100) : 0;
+        const active       = entries.filter(e => e.selfPV >= 150).length;
+        const hit100       = entries.filter(e => e.selfPV >= 100).length;
+        const consist      = entries.filter(e => e.consistency === 'Yes').length;
+        const goodGroupPV  = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const fsAchieved   = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const meetingYes   = entries.filter(e => e.meeting === 'Yes').length;
+        const joinYes      = entries.filter(e => e.newJoiners === 'Yes').length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        const totalPV = exactPV(entries.reduce((s,e) => exactPV(s + exactPV((e.selfPV||0)+(e.groupPV||0))), 0));
+        // Same formula as monthly — consistent scoring across both reports
+        const rawOverall = Math.round((pct(active)*0.2 + pct(hit100)*0.2 + pct(consist)*0.2 + pct(meetingYes)*0.15 + pct(joinYes)*0.15 + pct(goodGroupPV)*0.1));
+        const greenRatioD = Math.min(1, greenMembers / excellenceThreshold);
+        const overall = greenMembers >= excellenceThreshold ? rawOverall
+            : rawOverall <= 50 ? rawOverall
+            : Math.round(50 + (rawOverall - 50) * greenRatioD);
+        const overallLabel = (overall >= 75 && greenMembers >= excellenceThreshold) ? 'EXCELLENT'
+                           : overall >= 75 ? 'GOOD (Need 26+ Green for EXCELLENT)'
+                           : overall >= 50 ? 'AVERAGE' : 'NEEDS IMPROVEMENT';
+        const gradeColor = (p) => p >= 75 ? '#059669' : p >= 50 ? '#b45309' : '#dc2626';
+        const gradeText  = (p) => p >= 75 ? 'GOOD' : p >= 50 ? 'AVERAGE' : 'NEEDS FOCUS';
+        const barHtml = (p, c) => `<div style="background:#e2e8f0;border-radius:4px;height:8px;width:100%;"><div style="width:${p}%;height:100%;background:${c};border-radius:4px;"></div></div>`;
+
+        const params = [
+            { label:'Active IDs (Self PV >= 100)',            adj: pct(active),      count: active },
+            { label:'Self PV >= 100 (Green IDs)',            adj: pct(hit100),      count: hit100 },
+            { label:'150PV Consistency (CNC)',                adj: pct(consist),     count: consist },
+            { label:'Meeting Attendance',                     adj: pct(meetingYes),  count: meetingYes },
+            { label:'Recruitment / New Joiners',              adj: pct(joinYes),     count: joinYes },
+            { label:'Group PV Target Met (Level-wise)',       adj: pct(goodGroupPV), count: goodGroupPV },
+            { label:'Fast Start 8% (Dist>=300 / Snr Dist+)', adj: pct(fsAchieved),  count: fsAchieved },
+        ];
+
+        const rowsHtml = entries.map(e => {
+            const gvs = getGroupPVStatus(e.groupPV, e.level);
+            const fss = getFastStartStatus(e.selfPV, e.groupPV, e.level);
+            const tpv = exactPV((e.selfPV||0)+(e.groupPV||0));
+            const pvBg  = e.selfPV>=100?'#dcfce7':e.selfPV>=150?'#fef3c7':'#fee2e2';
+            const pvC   = e.selfPV>=100?'#166534':e.selfPV>=150?'#92400e':'#991b1b';
+            const fsCell = fss.reason==='above_distributor'?'👑 Above 8%':fss.achieved?'⚡ OK':'Need '+fmtPV(exactPV(300-tpv<0?0:300-tpv))+' ('+fmtPV(tpv)+'/300)';
+            const fsBg  = fss.reason==='above_distributor'?'#ede9fe':fss.achieved?'#dcfce7':'#fee2e2';
+            const fsC   = fss.reason==='above_distributor'?'#5b21b6':fss.achieved?'#166534':'#991b1b';
+            const gpvBg = gvs.met?'#dcfce7':'#fee2e2';
+            const gpvC  = gvs.met?'#166534':'#991b1b';
+            return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 6px;font-size:11px;font-weight:700;">${e.name}</td>
+                <td style="padding:5px 6px;font-size:10px;color:#64748b;">${e.distId}</td>
+                <td style="padding:5px 6px;font-size:11px;background:${pvBg};color:${pvC};font-weight:700;text-align:center;">${fmtPV(e.selfPV)}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.consistency==='Yes'?'#dcfce7':'#fee2e2'};color:${e.consistency==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.consistency==='Yes'?'✓ Yes':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${e.meeting==='Yes'?'#dcfce7':'#fee2e2'};color:${e.meeting==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${e.meeting==='Yes'?'✓ Yes':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${(e.newJoiners||'No')==='Yes'?'#dcfce7':'#fee2e2'};color:${(e.newJoiners||'No')==='Yes'?'#166534':'#991b1b'};font-weight:700;text-align:center;">${(e.newJoiners||'No')==='Yes'?'✓ Yes':'✗ No'}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${gpvBg};color:${gpvC};font-weight:700;">${fmtPV(e.groupPV)} / ${gvs.target}</td>
+                <td style="padding:5px 6px;font-size:10px;background:${fsBg};color:${fsC};font-weight:700;text-align:center;">${fsCell}</td>
+                <td style="padding:5px 6px;font-size:10px;">${e.date}</td>
+            </tr>`;
+        }).join('');
+
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <style>*{font-family:Arial,sans-serif;box-sizing:border-box;}body{margin:0;padding:20px;background:#fff;color:#1e293b;font-size:12px;}</style>
+        </head><body>
+        <div style="background:#1e293b;color:#fcf6ba;padding:0;border-radius:10px;margin-bottom:16px;overflow:hidden;">
+            <div style="background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);height:4px;"></div>
+            <div style="padding:10px 20px 4px;text-align:center;font-size:9px;color:#bf953f;letter-spacing:3px;font-weight:700;">NFVT · VESTIGE MARKETING · DAILY REPORT</div>
+            <div style="padding:4px 20px 10px;text-align:center;font-size:18px;font-weight:700;color:#fcf6ba;">NFVT Daily Report</div>
+            <div style="background:#0f0c29;margin:0 16px 14px;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-size:14px;font-weight:700;color:#fcf6ba;">${loggedInUser.name}</div>
+                    <div style="font-size:10px;color:#94a3b8;">ID: ${loggedInUser.id} · ${now.toLocaleDateString()}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:22px;font-weight:700;color:${gradeColor(overall)};">${overall}%</div>
+                    <div style="font-size:9px;color:#94a3b8;">${overallLabel}</div>
+                </div>
+            </div>
+            <div style="padding:0 16px 12px;font-size:10px;color:#94a3b8;text-align:center;">Members: ${total} &nbsp;|&nbsp; Team PV: ${fmtPV(totalPV)} &nbsp;|&nbsp; Date: ${now.toLocaleDateString()}</div>
+        </div>
+        <div style="background:${greenMembers>=excellenceThreshold?'#f0fdf4':'#fef9c3'};border:1.5px solid ${greenMembers>=excellenceThreshold?'#86efac':'#fde047'};border-radius:8px;padding:9px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:12px;">Green Members (Self PV >= 100)</span>
+            <span style="font-size:15px;font-weight:700;color:${greenMembers>=excellenceThreshold?'#059669':'#b45309'};">${greenMembers} / ${total}${greenMembers<excellenceThreshold?' (Need '+(excellenceThreshold-greenMembers)+' more)':' ✓'}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">% Performance Summary</div>
+        ${params.map(p=>`<div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:12px;margin-bottom:5px;">${p.label}</div>
+                ${barHtml(p.adj, gradeColor(p.adj))}
+            </div>
+            <div style="text-align:right;min-width:80px;">
+                <span style="font-size:18px;font-weight:700;color:${gradeColor(p.adj)};">${p.adj}%</span><br>
+                <span style="font-size:10px;color:#64748b;">${p.count}/${total} members</span><br>
+                <span style="font-size:10px;font-weight:700;color:${gradeColor(p.adj)};">${gradeText(p.adj)}</span>
+            </div>
+        </div>`).join('')}
+        <div style="font-size:13px;font-weight:700;margin:12px 0 8px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">Member Details</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr style="background:#1e293b;color:#fcf6ba;">
+                <th style="padding:7px 6px;text-align:left;">Name</th>
+                <th style="padding:7px 6px;">ID</th>
+                <th style="padding:7px 6px;">Self PV</th>
+                <th style="padding:7px 6px;">150PV</th>
+                <th style="padding:7px 6px;">Meeting</th>
+                <th style="padding:7px 6px;">Joiner</th>
+                <th style="padding:7px 6px;">Group PV/Target</th>
+                <th style="padding:7px 6px;">Fast Start</th>
+                <th style="padding:7px 6px;">Date</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:14px;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;line-height:1.7;">
+            * Fast Start: Distributor = Total PV >= 300 unlocks 8% | Senior Dist+ already earn 8%+ (shown as Above 8%) &nbsp;|&nbsp;
+            Group PV Target: Bronze Dir=3000 | Silver Dir=2400 | Gold Dir=2000 | Others=3000 &nbsp;|&nbsp;
+            EXCELLENT = Score >= 75% AND 26+ green members (Self PV >= 100) &nbsp;|&nbsp;
+            Meeting % = today's edited Yes entries | Business month: 2nd to 1st
+        </div>
+        </body></html>`;
+
+        renderHtmlToPdfPages(html, `nfvt_daily_report_${loggedInUser.id}_${todayStr}.pdf`, 1200);
+    }
+
+    function generateSmartAnalysisText(entries) {
+        const total = entries.length;
+        if (total === 0) return [];
+        const pct = (n) => total > 0 ? Math.round((n/total)*100) : 0;
+        const active      = entries.filter(e => e.selfPV >= 150).length;
+        const inactive    = entries.filter(e => e.selfPV < 30).length;
+        const hit100      = entries.filter(e => e.selfPV >= 100).length;
+        const consistency = entries.filter(e => e.consistency === 'Yes').length;
+        const noConsist   = entries.filter(e => e.consistency === 'No').length;
+        const meetingYes  = entries.filter(e => e.meeting === 'Yes').length;
+        const meetingNo   = entries.filter(e => e.meeting === 'No').length;
+        const withJoiners = entries.filter(e => e.newJoiners === 'Yes').length;
+        const noJoiners   = entries.filter(e => !e.newJoiners || e.newJoiners === 'No').length;
+        const goodGroupPV = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const lowGroupPV  = entries.filter(e => !getGroupPVStatus(e.groupPV, e.level).met).length;
+        const fsAchieved  = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const fsNeed      = entries.filter(e => !getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        const rawScore = Math.round((pct(active)*0.2 + pct(hit100)*0.2 + pct(consistency)*0.2 + pct(meetingYes)*0.15 + pct(withJoiners)*0.15 + pct(goodGroupPV)*0.1));
+        // Proportional: if green < 26, score above 50% is scaled down by green ratio
+        const greenRatio2 = Math.min(1, greenMembers / excellenceThreshold);
+        const overallScore = greenMembers >= excellenceThreshold ? rawScore
+            : rawScore <= 50 ? rawScore
+            : Math.round(50 + (rawScore - 50) * greenRatio2);
+        // CHANGE 4: generateSmartAnalysisText — 26 green gate + proportional
+        const overallLabel = (overallScore >= 75 && greenMembers >= excellenceThreshold) ? 'EXCELLENT'
+                           : overallScore >= 75 ? 'GOOD (Need 26+ Green Members for EXCELLENT)'
+                           : overallScore >= 50 ? 'AVERAGE' : 'NEEDS IMPROVEMENT';
+
+        const params = [
+            { name: 'Active IDs (Self PV >= 100)', done: active, bad: inactive, pct: pct(active), advice: 'IDs below 100 PVgo inactive. Urgent action before month end.' },
+            { name: 'Self PV >= 100',             done: hit100, bad: total-hit100, pct: pct(hit100), advice: 'Consistency voucher ₹2500. Encourage family product usage.' },
+            { name: '150PV Consistency (CNC)',    done: consistency, bad: noConsist, pct: pct(consistency), advice: 'Remind members to order before 14th every cycle.' },
+            { name: 'Meeting Attendance',          done: meetingYes, bad: meetingNo, pct: pct(meetingYes), advice: 'Members who attend daily meetings grow 3x faster.' },
+            { name: 'Group PV Target (Level-wise)',done: goodGroupPV, bad: lowGroupPV, pct: pct(goodGroupPV), advice: 'Bronze:3000 | Silver:2400 | Gold:2000 | Others:3000 PV.' },
+            { name: 'Recruitment (New Joiners)',   done: withJoiners, bad: noJoiners, pct: pct(withJoiners), advice: 'Daily upline conference calls. Share business with 5+ prospects daily.' },
+            { name: '⚡ Fast Start 8% (Dist only)', done: fsAchieved, bad: fsNeed, pct: pct(fsAchieved), advice: 'Distributor: Total PV >= 300 = 8% Fast Start. Senior Dist+ already above 8%.' },
+        ].sort((a,b) => a.pct - b.pct);
+
+        const lines = [];
+        lines.push({ text: `NFVT TEAM HEALTH SCORE: ${overallScore}% — ${overallLabel}`, style: 'header' });
+        lines.push({ text: `Green Members (Self PV >= 100): ${greenMembers}/${total}${greenMembers < excellenceThreshold ? ` — Need ${excellenceThreshold-greenMembers} more for EXCELLENT` : ' ✓'}`, style: greenMembers >= excellenceThreshold ? 'good' : 'warn' });
+        lines.push({ text: `Analysis of ${total} members (Business Month: 2nd to 1st cycle):`, style: 'normal' });
+        lines.push({ text: '', style: 'spacer' });
+        params.forEach(p => {
+            const status = p.pct >= 80 ? '✓ GOOD' : p.pct >= 50 ? '~ AVERAGE' : '✗ NEEDS FOCUS';
+            lines.push({ text: `${status}  |  ${p.name}: ${p.pct}% (${p.done} done, ${p.bad} need attention)`, style: p.pct < 50 ? 'alert' : p.pct >= 80 ? 'good' : 'warn' });
+            if (p.bad > 0) lines.push({ text: `   → Action: ${p.advice}`, style: 'advice' });
+            lines.push({ text: '', style: 'spacer' });
+        });
+        lines.push({ text: '─────────────────────────────────────────────', style: 'normal' });
+        lines.push({ text: 'PRIORITY FOCUS:', style: 'header' });
+        const worst = params[0];
+        lines.push({ text: `#1 Fix: "${worst.name}" is at only ${worst.pct}% — ${worst.bad} members need follow-up.`, style: 'alert' });
+        lines.push({ text: `   ${worst.advice}`, style: 'advice' });
+        const critical = params.filter(p => p.pct < 50);
+        if (critical.length > 1) lines.push({ text: `Other critical: ${critical.slice(1).map(p=>`${p.name} (${p.pct}%)`).join(', ')}`, style: 'warn' });
+        const good = params.filter(p => p.pct >= 80);
+        if (good.length > 0) lines.push({ text: `Well performing: ${good.map(p=>`${p.name} (${p.pct}%)`).join(', ')}`, style: 'good' });
+        return lines;
+    }
+
+    function downloadCSV() {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        const now = new Date();
+        const pct = (n) => entries.length > 0 ? Math.round((n/entries.length)*100) : 0;
+        const consistency  = entries.filter(e => e.consistency === 'Yes').length;
+        const meetingYes   = entries.filter(e => e.meeting === 'Yes').length;
+        const withJoiners  = entries.filter(e => e.newJoiners === 'Yes').length;
+        const active       = entries.filter(e => e.selfPV >= 150).length;
+        const goodGroupPV  = entries.filter(e => getGroupPVStatus(e.groupPV, e.level).met).length;
+        const fsAchieved   = entries.filter(e => getFastStartStatus(e.selfPV, e.groupPV, e.level).achieved).length;
+        const greenMembers = entries.filter(e => e.selfPV >= 100).length;
+        const excellenceThreshold = 26;
+        let csv = `"NFVT Team Followup Report"\n"Generated: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}"\n"Report By: ${loggedInUser.name} (ID: ${loggedInUser.id})"\n"Business Month: ${getBusinessMonthLabel(now)}"\n\n`;
+        csv += `"=== PERFORMANCE SUMMARY ==="\n`;
+        csv += `"Parameter","Count","Percentage","Status"\n`;
+        csv += `"Active IDs (PV>=100)","${active} of ${entries.length}","${pct(active)}%","${pct(active)>=80?'GOOD':pct(active)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"150PV Consistency","${consistency} of ${entries.length}","${pct(consistency)}%","${pct(consistency)>=80?'GOOD':pct(consistency)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"Group PV Target Met (Level-wise)","${goodGroupPV} of ${entries.length}","${pct(goodGroupPV)}%","${pct(goodGroupPV)>=80?'GOOD':pct(goodGroupPV)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"Meeting Attendance","${meetingYes} of ${entries.length}","${pct(meetingYes)}%","${pct(meetingYes)>=80?'GOOD':pct(meetingYes)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"New Joiners","${withJoiners} of ${entries.length}","${pct(withJoiners)}%","${pct(withJoiners)>=80?'GOOD':pct(withJoiners)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"Fast Start 8% (Dist: TotalPV>=300 / Senior Dist+: Above 8%)","${fsAchieved} of ${entries.length}","${pct(fsAchieved)}%","${pct(fsAchieved)>=80?'GOOD':pct(fsAchieved)>=50?'AVERAGE':'NEEDS FOCUS'}"\n`;
+        csv += `"Green Members (Self PV >= 100)","${greenMembers} of ${entries.length}","","${greenMembers>=excellenceThreshold?'EXCELLENT threshold met':'Need '+(excellenceThreshold-greenMembers)+' more for EXCELLENT'}"\n`;
+        csv += `"Group PV Targets","Bronze Dir:3000 | Silver Dir:2400 | Gold Dir:2000 | Others:3000","",""\n\n`;
+        csv += `"=== MEMBER DATA ==="\n`;
+        csv += "Name,ID,Mobile,Level,SelfPV,GroupPV,GroupPV_Target,GroupPV_Met,TotalPV,FastStart8%,Date,150PV_CNC,Meeting,NewJoiners,Timestamp\n";
+        entries.forEach(e => {
+            const gvs = getGroupPVStatus(e.groupPV, e.level);
+            const fss = getFastStartStatus(e.selfPV, e.groupPV, e.level);
+            const tpv = exactPV((e.selfPV||0)+(e.groupPV||0));
+            const fssLabel = fss.reason==='above_distributor' ? 'Above 8% (Level)' : fss.achieved ? 'Yes (Achieved)' : 'No (Need '+fmtPV(fss.shortfall)+')';
+            csv += `"${e.name}","${e.distId}","${e.mobile}","${e.level}","${fmtPV(e.selfPV)}","${fmtPV(e.groupPV)}","${gvs.target}","${gvs.met?'Yes':'No'}","${fmtPV(tpv)}","${fssLabel}","${e.date}","${e.consistency}","${e.meeting}","${e.newJoiners||'No'}","${e.timestamp||''}"\n`;
+        });
+        const b = new Blob([csv],{type:'text/csv'});
+        const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`nfvt_report_${loggedInUser.id}_${now.toISOString().split('T')[0]}.csv`; a.click();
+    }
+
+    function toggleTrash() {
+        const ts = document.getElementById('trashSection');
+        ts.style.display = (ts.style.display === 'none' || ts.style.display === '') ? 'block' : 'none';
+        if(ts.style.display === 'block') {
+            const trash = JSON.parse(localStorage.getItem(STORAGE_KEY_TRASH)) || [];
+            document.getElementById('trashBody').innerHTML = trash.map(i =>
+                `<tr style="background:white;">
+                    <td><strong>${i.name}</strong></td><td>${i.distId}</td>
+                    <td>
+                        <button onclick="restoreEntry(${i.id})" style="background:#10b981;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700;margin-right:5px;">↩️ ${currentLanguage==='en'?'Restore':'மீட்டமை'}</button>
+                        <button onclick="permanentDelete(${i.id})" style="background:#7f1d1d;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700;">🗑️ ${currentLanguage==='en'?'Delete Forever':'நிரந்தரமாக நீக்கு'}</button>
+                    </td>
+                </tr>`
+            ).join('');
+        }
+    }
+
+    function permanentDelete(id) {
+        if(confirm(currentLanguage==='en'?"⚠️ PERMANENT DELETE! Cannot be undone. Are you sure?":"⚠️ நிரந்தர நீக்குதல்! உறுதியா?")) {
+            let trash = JSON.parse(localStorage.getItem(STORAGE_KEY_TRASH)) || [];
+            const idx = trash.findIndex(e => e.id === id);
+            if (idx > -1) { trash.splice(idx, 1); localStorage.setItem(STORAGE_KEY_TRASH, JSON.stringify(trash)); toggleTrash(); setTimeout(()=>toggleTrash(),100); }
+        }
+    }
+
+    function emptyTrash() {
+        const trash = JSON.parse(localStorage.getItem(STORAGE_KEY_TRASH)) || [];
+        if (trash.length === 0) { alert(currentLanguage==='en'?"Trash is empty!":"குப்பை காலியாக!"); return; }
+        if(confirm(currentLanguage==='en'?`⚠️ Permanently delete all ${trash.length} members?`:`⚠️ ${trash.length} உறுப்பினர்களை நீக்கவா?`)) {
+            localStorage.setItem(STORAGE_KEY_TRASH, JSON.stringify([]));
+            toggleTrash();
+            alert(currentLanguage==='en'?"✅ Trash emptied!":"✅ குப்பை காலி!");
+        }
+    }
+
+    function restoreEntry(id) {
+        let entries = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || [];
+        let trash = JSON.parse(localStorage.getItem(STORAGE_KEY_TRASH)) || [];
+        const idx = trash.findIndex(e => e.id === id);
+        if (idx > -1) {
+            entries.unshift(trash[idx]);
+            trash.splice(idx, 1);
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(entries));
+            localStorage.setItem(STORAGE_KEY_TRASH, JSON.stringify(trash));
+            displayData(); toggleTrash(); setTimeout(()=>toggleTrash(),100);
+        }
+    }
+
+    function filterTable() {
+        const q = document.getElementById("searchInput").value.toUpperCase();
+        const r = document.getElementById("tableBody").getElementsByTagName("tr");
+        for (let row of r) { row.style.display = row.innerText.toUpperCase().includes(q) ? "" : "none"; }
+    }
+</script>
+
+<div style="position:fixed;bottom:16px;right:16px;z-index:1;pointer-events:none;user-select:none;opacity:0.10;transform:rotate(-12deg);">
+  <span style="font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:#bf953f;letter-spacing:3px;text-shadow:0 1px 4px rgba(191,149,63,0.4);">✦ Girish S UCD ✦</span>
+</div>
+</body>
+</html>
